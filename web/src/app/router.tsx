@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { createBrowserRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
+import { NotFoundRoute } from "./routes/not-found"
 import AppRoot from "./routes/root"
 
 const createAppRouter = (queryClient: QueryClient) =>
@@ -34,6 +35,10 @@ const createAppRouter = (queryClient: QueryClient) =>
                         })),
                 },
             ],
+        },
+        {
+            path: "*",
+            element: <NotFoundRoute />,
         },
     ])
 
