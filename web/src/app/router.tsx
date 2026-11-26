@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { createBrowserRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
-import { Loading } from "../components/ui/loading"
 import { NotFoundRoute } from "./routes/not-found"
 import AppRoot from "./routes/root"
 
@@ -12,7 +11,6 @@ const createAppRouter = (queryClient: QueryClient) =>
         {
             path: "/",
             element: <AppRoot />,
-            HydrateFallback: Loading,
             children: [
                 {
                     index: true,
