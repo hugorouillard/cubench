@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Cubench and Ariandel container deployment: implementation, verification, migration plan, and remaining approvals.">
+  <title>Cubench / Ariandel — Deployment readiness report</title>
+  <style>
+    :root { --bg:#191b1e; --panel:#222529; --raised:#292d32; --ink:#eef0ed; --muted:#b1b8bd; --line:#3b4147; --accent:#e5c453; --green:#93d5ad; --red:#ffaaa3; --blue:#99c9e5; --radius:14px; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:26px; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:var(--blue); text-decoration-thickness:1px; text-underline-offset:3px; overflow-wrap:anywhere; }
+    a:hover { color:var(--accent); }
+    a:focus-visible,summary:focus-visible { outline:3px solid var(--accent); outline-offset:5px; }
+    h1,h2,h3 { line-height:1.2; letter-spacing:-.035em; }
+    h1 { font-size:clamp(2.4rem,5vw,4.5rem); max-width:850px; margin:18px 0 24px; }
+    h2 { font-size:clamp(1.65rem,3vw,2.15rem); margin:0 0 20px; }
+    h3 { font-size:1.15rem; margin:0 0 12px; }
+    p { margin:0 0 18px; }
+    ul,ol { padding-left:23px; }
+    li { margin:7px 0; }
+    strong { font-weight:650; }
+    code,pre,.mono { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.87em; }
+    code { background:var(--raised); padding:2px 5px; border-radius:4px; overflow-wrap:anywhere; }
+    pre { background:#131619; padding:20px; border:1px solid var(--line); border-radius:9px; overflow-x:auto; line-height:1.7; }
+    pre code { padding:0; background:none; overflow-wrap:normal; }
+    small,.muted { color:var(--muted); }
+    .shell { max-width:1320px; margin:auto; padding:0 40px; }
+    .masthead { display:flex; justify-content:space-between; gap:20px; align-items:center; padding:28px 0; border-bottom:1px solid var(--line); font-size:.85rem; }
+    .brand { font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+    .brand span { color:var(--accent); }
+    .eyebrow { color:var(--accent); text-transform:uppercase; font-size:.76rem; font-weight:750; letter-spacing:.13em; }
+    .hero { padding:64px 0 42px; }
+    .lede { font-size:1.2rem; color:var(--muted); max-width:850px; }
+    .badges { display:flex; flex-wrap:wrap; gap:10px; margin:24px 0; }
+    .badge { display:inline-block; border:1px solid var(--line); padding:5px 12px; border-radius:999px; font-size:.78rem; font-weight:650; }
+    .good { color:var(--green); }
+    .pending { color:var(--accent); }
+    .risk { color:var(--red); }
+    .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:25px 0 42px; }
+    .metric { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px; }
+    .metric strong { display:block; font-size:2rem; line-height:1.2; color:var(--green); margin-bottom:8px; }
+    .metric span { font-size:.87rem; color:var(--muted); }
+    .layout { display:grid; grid-template-columns:205px minmax(0,1fr); gap:48px; align-items:start; }
+    main,nav { min-width:0; }
+    nav { position:sticky; top:26px; padding-bottom:25px; }
+    nav a { display:block; font-size:.85rem; padding:8px 0; text-decoration:none; color:var(--muted); }
+    nav .nav-title { color:var(--ink); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; }
+    section { padding:8px 0 45px; margin-bottom:32px; border-bottom:1px solid var(--line); }
+    .section-no { color:var(--accent); font-size:.8rem; display:block; margin-bottom:10px; letter-spacing:.1em; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:22px 0; }
+    .card { padding:24px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); }
+    .card p:last-child,.callout p:last-child { margin-bottom:0; }
+    .card ul { margin-bottom:0; }
+    .callout { border-left:4px solid var(--accent); padding:20px 24px; margin:24px 0; background:var(--panel); border-radius:0 9px 9px 0; }
+    .callout.danger { border-color:var(--red); }
+    .callout.success { border-color:var(--green); }
+    .table-wrap { overflow-x:auto; margin:22px 0; border:1px solid var(--line); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:.89rem; }
+    th,td { padding:15px 16px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+    th { background:var(--raised); font-size:.75rem; letter-spacing:.045em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:0; }
+    td:first-child { font-weight:600; }
+    .flow { display:flex; flex-direction:column; align-items:center; gap:0; margin:25px 0; }
+    .flow-node { width:100%; max-width:600px; border:1px solid var(--line); padding:19px 24px; background:var(--panel); border-radius:10px; text-align:center; }
+    .flow-node strong { display:block; }
+    .flow-node small { display:block; margin-top:5px; }
+    .flow-node.edge { border-color:var(--accent); }
+    .flow-arrow { color:var(--muted); padding:5px 0; font-size:.8rem; text-align:center; }
+    .step { padding:22px 0; border-bottom:1px dashed var(--line); }
+    .step:last-child { border:0; }
+    .step h3 { display:flex; align-items:baseline; gap:12px; }
+    .step-num { color:var(--accent); font-size:.85rem; }
+    details { margin:16px 0; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+    summary { cursor:pointer; padding:18px 22px; font-weight:600; }
+    details > div { padding:0 22px 20px; }
+    .status { white-space:nowrap; font-size:.78rem; font-weight:750; }
+    .checklist { list-style:none; padding-left:0; }
+    .checklist li { padding:8px 0 8px 25px; position:relative; }
+    .checklist li::before { content:"□"; position:absolute; left:0; color:var(--accent); }
+    footer { padding:14px 0 48px; color:var(--muted); font-size:.85rem; }
+    .skip { position:absolute; top:-100px; left:20px; background:var(--panel); padding:10px; }
+    .skip:focus { top:10px; }
+    @media (max-width:950px) { .layout { grid-template-columns:minmax(0,1fr); gap:20px; } nav { position:static; display:flex; flex-wrap:wrap; gap:4px 20px; border-bottom:1px solid var(--line); } nav .nav-title { flex-basis:100%; } nav a { padding:4px 0; } .metrics { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:600px) { .shell { padding:0 20px; } .hero { padding-top:38px; } .masthead { align-items:flex-start; flex-direction:column; gap:5px; } .grid { grid-template-columns:1fr; } .metric { padding:16px; } th,td { padding:12px; } section { margin-bottom:22px; padding-bottom:30px; } .card,.callout { padding:18px; } }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+    @media print { :root { --bg:#fff; --panel:#f5f5f5; --raised:#eee; --ink:#111; --muted:#444; --line:#bbb; --accent:#715800; --green:#17613a; --red:#9b2920; --blue:#174f79; } body { font-size:10pt; } .shell { max-width:none; padding:0; } nav,.skip { display:none; } .layout { display:block; } .hero { padding:24px 0 10px; } h1 { font-size:32pt; } section { padding-bottom:20px; margin-bottom:20px; } pre { background:#f5f5f5; white-space:pre-wrap; overflow-wrap:anywhere; } .card,.callout,.flow-node,tr { break-inside:avoid; } a { text-decoration:none; } .metrics { margin-bottom:20px; } details { display:block; } details > div { display:block; } }
+  </style>
+</head>
+<body>
+<a class="skip" href="#summary">Skip to report</a>
+<div class="shell">
+  <header class="masthead">
+    <div class="brand">Cubench <span>/</span> Ariandel</div>
+    <div class="muted">Engineering report · 28 November 2026 · UTC</div>
+  </header>
+  <div class="hero">
+    <div class="eyebrow">Container deployment · preparation complete</div>
+    <h1>Ready for a controlled migration.<br>Not deployed yet.</h1>
+    <p class="lede">The host configuration, container release pipeline, restore tooling, and operator guide are prepared. Local rehearsals exercised the real backup/restore path and the two-Caddy HTTPS architecture. Production remains on its original native service.</p>
+    <div class="badges">
+      <span class="badge good">Local verification passed</span>
+      <span class="badge good">Production schema compatible</span>
+      <span class="badge pending">No production apply</span>
+      <span class="badge pending">No remote push or GHCR publication</span>
+    </div>
+    <div class="metrics" aria-label="Verification summary">
+      <div class="metric"><strong>38</strong><span>backend tests passed</span></div>
+      <div class="metric"><strong>81</strong><span>frontend unit tests passed, plus timezone reruns</span></div>
+      <div class="metric"><strong>6</strong><span>focused restore tests passed</span></div>
+      <div class="metric"><strong>0</strong><span>production configuration changes applied</span></div>
+    </div>
+  </div>
+  <div class="layout">
+    <nav aria-label="Report sections">
+      <div class="nav-title">In this report</div>
+      <a href="#summary">01 · Executive summary</a>
+      <a href="#architecture">02 · Architecture</a>
+      <a href="#changes">03 · Delivered changes</a>
+      <a href="#operations">04 · Practical workflow</a>
+      <a href="#verification">05 · Verification evidence</a>
+      <a href="#database">06 · Database and backups</a>
+      <a href="#cutover">07 · Cutover sequence</a>
+      <a href="#rollback">08 · Rollback</a>
+      <a href="#limitations">09 · Remaining limits</a>
+      <a href="#handoff">10 · Your next actions</a>
+      <a href="#files">11 · Files and references</a>
+    </nav>
+    <main>
+      <section id="summary">
+        <span class="section-no">01 / SUMMARY</span>
+        <h2>What is finished, and what is not</h2>
+        <div class="grid">
+          <div class="card">
+            <h3 class="good">Completed without changing production</h3>
+            <ul>
+              <li>Ansible target configuration for Docker, host routing, and container-aware backups.</li>
+              <li>GitHub Actions release workflow using GHCR and digest-pinned deployment files.</li>
+              <li>Container checks in CI and a safe, tested SQLite restore helper.</li>
+              <li>Migration, normal-release, and rollback instructions.</li>
+              <li>Read-only production schema, integrity, and foreign-key inspection.</li>
+              <li>Isolated migration, HTTPS, persistence, and registry rehearsals.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="pending">Intentionally not executed</h3>
+            <ul>
+              <li>No Git push, PR merge, GitHub configuration change, or external image publication.</li>
+              <li>No Docker installation or Ansible apply on Ariandel.</li>
+              <li>No live service stop, traffic switch, or production data import.</li>
+              <li>No off-server storage account or SSH deployment credential created.</li>
+              <li>No real account details, passwords, or session tokens copied into the report or repository.</li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>The boundary is deliberate:</strong> preparation and disposable rehearsals are complete; changing a live service, accepting downtime, publishing packages, and choosing external backup storage remain approval-sensitive actions.</p>
+        <p>A final read-only server check confirmed that the native API and existing backup timer are still active, and Docker is still not installed on Ariandel.</p>
+        <div class="callout danger">
+          <h3>One product limitation is separate from deployment readiness</h3>
+          <p>The current signed-in timer still uses the in-memory solve store. The backend and database preserve solves, but the timer UI does not currently save its results through that API. <strong>Do not present this release as durable signed-in practice history.</strong> This existing product gap was not silently rewritten as part of infrastructure work.</p>
+        </div>
+        <p class="muted">Implementation commits: Cubench <code>1f25c74</code> on <code>feat/react-router</code>; infrastructure <code>78ee582</code> on <code>master</code>. The application remote is configured; the infrastructure repository currently has no remote. These commits are local.</p>
+      </section>
+
+      <section id="architecture">
+        <span class="section-no">02 / ARCHITECTURE</span>
+        <h2>One shared HTTPS entry point.<br>One Compose project per app.</h2>
+        <div class="flow" aria-label="Production request and storage flow">
+          <div class="flow-node"><strong>Browser</strong><small>Public domain: cubench.hugorouillard.dev</small></div>
+          <div class="flow-arrow">↓ HTTPS · port 443</div>
+          <div class="flow-node edge"><strong>Host Caddy · owned by ariandel-infra</strong><small>Certificates, domains, and routing between applications</small></div>
+          <div class="flow-arrow">↓ HTTP · 127.0.0.1:8080 · not a public app port</div>
+          <div class="flow-node"><strong>Frontend container · Caddy</strong><small>Built HTML/JS/CSS, SPA fallback, and /api/* proxying</small></div>
+          <div class="flow-arrow">↓ Compose network · api:8000 · no published API port</div>
+          <div class="flow-node"><strong>API container · FastAPI / Uvicorn</strong><small>Runs as UID 10001; production cookie security is explicit</small></div>
+          <div class="flow-arrow">↓ /data/cubench.db</div>
+          <div class="flow-node edge"><strong>Persistent Docker volume · cubench_data</strong><small>Separate from replaceable containers and images</small></div>
+        </div>
+        <div class="grid">
+          <div class="card"><h3>Why two Caddy instances?</h3><p>Host Caddy owns the VPS-facing concerns. The app’s Caddy owns serving the frontend inside its image. Previously, host Caddy read frontend files directly from the host filesystem; containerizing those files introduced the internal web server.</p><p>This is not a second application backend. There is no Nginx in the current frontend image.</p></div>
+          <div class="card"><h3>Why version both configurations?</h3><p>The host configuration belongs in <code>ariandel-infra</code>. The app configuration belongs beside the Dockerfile in Cubench, so the frontend image runs independently of Ariandel’s filesystem.</p><p>The internal Caddy listens on HTTP only. It does not need public-domain certificates or persistent TLS storage.</p></div>
+        </div>
+        <p><strong>Security boundary:</strong> only the frontend port is published, and only on loopback. Docker-published ports can bypass UFW; the existing firewall is not a substitute for correct Compose bindings. Application users are not granted membership in the root-equivalent Docker group.</p>
+      </section>
+
+      <section id="changes">
+        <span class="section-no">03 / IMPLEMENTATION</span>
+        <h2>What the repositories now provide</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Area</th><th>Delivered behavior</th><th>Ownership</th></tr></thead>
+          <tbody>
+            <tr><td>Docker provisioning</td><td>Ubuntu’s Docker Engine, Buildx, and Compose packages; Docker service enabled on apply. Read-only package inspection found Docker 29.1.3 and Compose 2.40.3 available.</td><td>Infrastructure</td></tr>
+            <tr><td>Host routing</td><td>All Cubench traffic proxies to <code>127.0.0.1:8080</code>; the host no longer needs a list of frontend routes.</td><td>Infrastructure</td></tr>
+            <tr><td>Legacy setup</td><td>Removed native Python/uv provisioning, API systemd unit source, old sudoers source, invite-code environment template, and Vault requirements from the target configuration. Existing server files remain for migration/rollback.</td><td>Infrastructure</td></tr>
+            <tr><td>Backups</td><td>Daily root-run job executes SQLite’s backup API in the running API container, verifies integrity, and streams a compressed archive to the host. Incomplete backups are removed on failure.</td><td>Infrastructure</td></tr>
+            <tr><td>Release workflow</td><td>On a <code>v*</code> tag or manual dispatch: run checks, build release images, smoke-test those images, push to GHCR, and upload a matching deployment bundle.</td><td>Cubench</td></tr>
+            <tr><td>Reproducible deployment inputs</td><td>Bundle contains <code>compose.yaml</code> pinned to image digests, <code>REVISION</code>, <code>restore.py</code>, and the operator guide. Build contexts are removed; the VPS needs no source checkout.</td><td>Cubench</td></tr>
+            <tr><td>Restore tooling</td><td>Accepts only a valid, compatible SQLite snapshot and an empty destination. Checks foreign keys and expected columns, preserves rows, and sets UID/GID 10001 ownership.</td><td>Cubench</td></tr>
+            <tr><td>CI checks</td><td>Existing backend/frontend checks remain. Added six focused restore tests and a disposable Compose smoke job. The release job also tests the actual images it will publish.</td><td>Cubench</td></tr>
+            <tr><td>Asset routing</td><td>Missing <code>/assets/*</code> files now return 404 instead of the SPA HTML. Page routes retain the fallback; the smoke check covers this distinction.</td><td>Cubench</td></tr>
+          </tbody>
+        </table></div>
+        <p><code>CUBENCH_IMAGE_PREFIX</code> lets the same source Compose file use local image names by default and a registry namespace for releases. The release workflow selects <code>ghcr.io/hugorouillard/cubench</code>, producing <code>cubench-web</code> and <code>cubench-api</code> packages.</p>
+        <p><strong>Why GHCR?</strong> The code and CI already live on GitHub, and publication can use the workflow’s short-lived <code>GITHUB_TOKEN</code>. This avoids introducing a separate registry account or long-lived publishing secret. Public versus private package visibility has not been changed.</p>
+        <div class="callout"><p><strong>No hidden production deployment:</strong> the new workflow publishes images and files; it does not SSH to Ariandel. First deployment stays manual. Automatic server updates should follow a successful live migration, not precede it.</p></div>
+      </section>
+
+      <section id="operations">
+        <span class="section-no">04 / DAY-TO-DAY USE</span>
+        <h2>What changes for you in practice</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Task</th><th>Native workflow</th><th>Container workflow after migration</th></tr></thead>
+          <tbody>
+            <tr><td>Deploy an application change</td><td>Copy/build source, manage host dependencies, restart the API service.</td><td>Publish/download a tested release bundle, pull its pinned images, and run Compose. Usually no Ansible run.</td></tr>
+            <tr><td>Inspect application status</td><td><code>systemctl status cubench</code></td><td><code>sudo docker compose ps</code></td></tr>
+            <tr><td>Read application logs</td><td><code>journalctl -u cubench</code></td><td><code>sudo docker compose logs --tail=100</code></td></tr>
+            <tr><td>Restart only the API</td><td><code>systemctl restart cubench</code></td><td><code>sudo docker compose restart api</code></td></tr>
+            <tr><td>Change host setup</td><td>Ansible manages native runtime and routing.</td><td>Ansible manages Docker, shared Caddy, directories, and backups.</td></tr>
+            <tr><td>Keep application data</td><td>SQLite in <code>/var/lib/cubench</code>.</td><td>SQLite in <code>cubench_data</code>, mounted as <code>/data</code> in the API.</td></tr>
+            <tr><td>Run a backup now</td><td>systemd backup job.</td><td>Still <code>sudo systemctl start cubench-backup.service</code>, now reading the container database.</td></tr>
+          </tbody>
+        </table></div>
+        <p>The short Compose commands above assume <code>cd /opt/cubench</code>. The installed <code>compose.yaml</code> points to the selected digest-pinned release. Always keep the project name <code>cubench</code> for this production deployment.</p>
+        <pre><code># After migration, on Ariandel:
+cd /opt/cubench
+sudo docker compose ps
+sudo docker compose logs --tail=100
+sudo docker compose restart api
+
+# Host-level backup inspection remains systemd-based:
+sudo journalctl -u cubench-backup.service --since today
+sudo systemctl list-timers cubench-backup.timer</code></pre>
+        <p><strong>Systemd is not disappearing.</strong> It still manages Docker, host Caddy, and the backup timer. Compose replaces the application’s native API service, not the host’s service manager.</p>
+        <div class="callout danger"><p><strong>Never run <code>docker compose down -v</code> on production.</strong> Replacing containers is normal; deleting the persistent volume destroys the database. A named volume is persistence, not a backup.</p></div>
+      </section>
+
+      <section id="verification">
+        <span class="section-no">05 / EVIDENCE</span>
+        <h2>What was actually tested</h2>
+        <p>Tests used isolated Compose projects, separate volumes, synthetic accounts, and loopback ports. Your existing local stack was not recreated. Temporary test containers and volumes were removed afterward; ordinary Docker image/build caches may remain.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Check</th><th>Result</th><th>What it establishes</th></tr></thead>
+          <tbody>
+            <tr><td>Backend tests</td><td class="status good">38 passed</td><td>Existing API behavior, auth, account isolation, database initialization, readiness, and solve endpoints.</td></tr>
+            <tr><td>Frontend checks</td><td class="status good">Passed</td><td>Biome, TypeScript/build, 81 unit tests, plus 28 tests rerun in each of New York and Auckland timezones.</td></tr>
+            <tr><td>Restore tests</td><td class="status good">6 passed</td><td>Preserves accounts/sessions/solves; refuses existing data, leftover WAL, old schema, broken foreign keys, and missing sources.</td></tr>
+            <tr><td>Workflow validation</td><td class="status good">Passed</td><td><code>actionlint 1.7.12</code> accepted both workflows. The downloaded validator was checked against its release checksum.</td></tr>
+            <tr><td>Image build + smoke</td><td class="status good">Passed</td><td>Both images build and run; routes, auth, solve/session persistence, container recreation, and missing-asset 404s work through the frontend.</td></tr>
+            <tr><td>Backup mechanics</td><td class="status good">Passed</td><td>Live WAL data survived backup/restore; archive permissions and retention were checked. A stopped API caused failure without retaining a partial archive or removing the last good backup.</td></tr>
+            <tr><td>Migration rehearsal</td><td class="status good">Passed</td><td>Backed up a running API and imported into a new volume. The same active session cookie and solve worked afterward. Source snapshot unchanged; second restore refused.</td></tr>
+            <tr><td>Restored ownership</td><td class="status good">Passed</td><td>UID/GID 10001; directory mode 0700 and database mode 0600. The non-root API can read and write the restored database.</td></tr>
+            <tr><td>Two-Caddy HTTPS</td><td class="status good">Passed locally</td><td>A separate edge Caddy used a locally trusted CA; TLS validation remained enabled. Login, Secure/HttpOnly/SameSite cookies, routes, and persistence after production-mode recreation passed.</td></tr>
+            <tr><td>Release bundle generation</td><td class="status good">Passed locally</td><td>Executed the workflow’s actual push/render step against a disposable loopback registry. Both images were digest-pinned; the source-free bundle could pull them.</td></tr>
+            <tr><td>Production bundle contract</td><td class="status good">Passed</td><td>Verified fixed <code>cubench_data</code> volume, production mode, secure cookies, loopback port 8080, no API host port, and no build contexts.</td></tr>
+            <tr><td>Infrastructure checks</td><td class="status good">Passed</td><td>Ansible lint/syntax, shell syntax, and combined Caddy validation. Full VPS dry run: 7 proposed task changes, 0 failures. Host-only dry run: package installation only.</td></tr>
+            <tr><td>Live apply + idempotence</td><td class="status pending">Not executed</td><td>No provisioning or cutover has occurred. An unchanged second apply must be verified after the first real application.</td></tr>
+            <tr><td>GitHub/GHCR end-to-end</td><td class="status pending">Not executed</td><td>Workflow structure and registry mechanics are tested, but hosted-runner permissions and real package publication still need their first successful run.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout"><p><strong>No browser E2E suite currently exists.</strong> The frontend check permits an empty Playwright test set. The container smoke and HTTPS rehearsal are HTTP/API tests; they do not prove that the timer UI writes solves or that all user-facing interactions work.</p></div>
+        <details>
+          <summary>Non-blocking warnings observed</summary>
+          <div><ul><li>Vite reports a large generated JavaScript chunk; this is a bundle-size concern, not a failed build.</li><li>The backend test client emits a Starlette/httpx deprecation warning.</li><li>Ansible emits upstream callback deprecation notices. Lint itself passes with no rule failures.</li></ul><p>These were not expanded into unrelated dependency or performance projects.</p></div>
+        </details>
+      </section>
+
+      <section id="database">
+        <span class="section-no">06 / DATA SAFETY</span>
+        <h2>The live database does not need a schema conversion</h2>
+        <p>Read-only inspection on 28 November 2026 found:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Property</th><th>Observed value</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Database path</td><td><code>/var/lib/cubench/cubench.db</code></td><td>This is still the live native database, not the container destination.</td></tr>
+            <tr><td>Main file size</td><td>40,960 bytes · 40 KiB</td><td>Main database file only; SQLite may also have WAL/SHM files.</td></tr>
+            <tr><td>Schema version</td><td>1</td><td>Matches the current API’s expected version.</td></tr>
+            <tr><td>Integrity / foreign keys</td><td><code>ok</code> / 0 violations</td><td>No structural or foreign-key error was detected during inspection.</td></tr>
+            <tr><td>Journal mode</td><td>WAL</td><td>Use SQLite’s backup API; do not copy only a live main database file.</td></tr>
+            <tr><td>Tables and row counts</td><td>1 account · 1 session · 39 solves</td><td>Aggregate metadata only. Recount at cutover; these values can change.</td></tr>
+          </tbody>
+        </table></div>
+        <p>No production rows were exported. Account names, password hashes, session hashes, and solve contents were not read into this report. Schema compatibility removes a conversion task, but <strong>does not replace taking and verifying a cutover snapshot</strong>.</p>
+        <div class="grid">
+          <div class="card"><h3>Restore contract</h3><ul><li>API stopped; destination directory empty.</li><li>Source mounted read-only.</li><li>Schema, integrity, foreign keys, and expected columns checked before copying.</li><li>Snapshot remains intact.</li><li>Database and directory become writable by image UID 10001.</li><li>No automatic reset, destructive overwrite, or silent schema conversion.</li></ul></div>
+          <div class="card"><h3>Backup contract</h3><ul><li>Daily timer with up to 30 minutes of randomized delay.</li><li>Consistent SQLite snapshot from the running API.</li><li>Integrity verification before archiving.</li><li>Private compressed archives in <code>/var/backups/cubench</code>.</li><li>Existing 14-day retention policy retained.</li><li>Failures visible in the systemd journal; the API must be running.</li></ul></div>
+        </div>
+        <div class="callout danger"><p><strong>Backups are still on the same VPS.</strong> They help recover from application mistakes and bad updates, not a lost disk or lost VPS. Off-server backup storage remains an explicit decision. There is no new automated alerting or disaster-recovery service hidden in this work.</p></div>
+      </section>
+
+      <section id="cutover">
+        <span class="section-no">07 / CONTROLLED CUTOVER</span>
+        <h2>The remaining sequence is short, but order matters</h2>
+        <p>The executable commands and failure notes live in <a href="../ops/deployment.md">ops/deployment.md</a>. This overview is a review aid, not an unattended migration script.</p>
+        <div class="step"><h3><span class="step-num">A</span> Review, merge, and publish</h3><p>Push/review the application changes and merge to <code>master</code>. Run the release workflow or create a <code>v*</code> tag at the reviewed commit. Confirm checks passed, download the matching artifact, and verify GHCR package visibility or VPS pull credentials.</p></div>
+        <div class="step"><h3><span class="step-num">B</span> Prepare only the Docker host</h3><p>Preview and apply Ansible with <code>--tags base,docker</code>. This is the preparation phase; it does not switch Cubench’s Caddy route or backup implementation.</p><pre><code># Local machine, infrastructure repository
+cd /home/hugo/code/projects/ariandel-infra
+uv run --frozen ansible-playbook site.yml --tags base,docker --check --diff
+uv run --frozen ansible-playbook site.yml --tags base,docker --diff</code></pre></div>
+        <div class="step"><h3><span class="step-num">C</span> Stage files and pull images before downtime</h3><p>Install the bundle under <code>/opt/cubench/deployments/FULL_COMMIT</code>, owned by root. Validate the manifest and pull both pinned images. Keep the native deployment and its files unchanged.</p></div>
+        <div class="step"><h3><span class="step-num">D</span> Stop writes, then snapshot</h3><p>Begin the maintenance window. Stop the native API and its backup job/timer. Take a consistent SQLite snapshot and save the old Caddy/backup configuration. Recheck integrity, foreign keys, version, and row counts. If this fails, restart the original service and stop the migration.</p></div>
+        <div class="step"><h3><span class="step-num">E</span> Restore into the empty container volume</h3><p>Create the API container without starting it so Compose creates its volume. Run <code>restore.py</code> in a one-off, network-disabled API-image container as root. Start the new production stack only after restore succeeds; check readiness, row counts, and logs. Install the stable <code>/opt/cubench/compose.yaml</code> pointer.</p></div>
+        <div class="step"><h3><span class="step-num">F</span> Switch host routing and backups</h3><p>Preview and apply the full infrastructure playbook. Its readiness prerequisite guards against switching to a non-running API, but does not validate that the intended data was imported. Verify public HTTPS, direct page navigation, login/logout, cookie flags, and asset 404s.</p></div>
+        <div class="step"><h3><span class="step-num">G</span> Prove backups and stable configuration</h3><p>Run a real backup and restore it into a separate disposable volume. Confirm integrity and row counts. Rerun Ansible and expect zero changes. Disable the old native service only after verification; delete legacy files only in a separately reviewed cleanup.</p></div>
+        <p class="muted">This is a short-maintenance-window design, not a zero-downtime rollout. Registry access and image downloads are deliberately resolved before writes are stopped.</p>
+      </section>
+
+      <section id="rollback">
+        <span class="section-no">08 / ROLLBACK</span>
+        <h2>Keep old images. Do not blindly restore old data.</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Situation</th><th>Recovery approach</th><th>Important constraint</th></tr></thead>
+          <tbody>
+            <tr><td>New container release fails; schema unchanged</td><td>Run the previous digest-pinned manifest with the same project and volume, verify behavior, then restore the stable deployment pointer.</td><td>Retain the previous manifest/images and a pre-update backup. No automatic rollback is installed.</td></tr>
+            <tr><td>First cutover fails before new writes</td><td>Stop containers without deleting the volume. Restore saved native routing and backup configuration/ownership; reload systemd, restart the native service and backup timer, validate/reload Caddy.</td><td>The original host database was never moved or overwritten. Keep the container volume for diagnosis.</td></tr>
+            <tr><td>Users have written new data after cutover</td><td>Stop frontend ingress, back up the still-running API, then stop it. Preserve both datasets and prefer fixing forward.</td><td>The old native database is now stale. A return to native hosting needs a checked copy-back of the latest data, not just a service restart.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout danger"><p><strong>Container rollback and database rollback are different operations.</strong> Future schema migrations may make an older image incompatible with the newest data. The current release stays at schema version 1; that does not promise all future downgrades will be safe.</p></div>
+        <p>GitHub release artifacts are retained for 90 days. The deployed manifests stay on the server, but registry cleanup can still remove needed images. Do not add automatic image/release pruning until the rollback retention policy is understood.</p>
+      </section>
+
+      <section id="limitations">
+        <span class="section-no">09 / LIMITATIONS</span>
+        <h2>What this work deliberately does not claim</h2>
+        <div class="grid">
+          <div class="card"><h3 class="risk">Product gaps remain</h3><ul><li>Signed-in practice results still live in memory in the current timer flow.</li><li>The account route shows basic account details, not the older statistics page.</li><li>The preview button has no handler.</li><li>There is no maintained browser E2E test suite yet.</li><li>Touch support was not changed.</li></ul></div>
+          <div class="card"><h3 class="pending">Operational follow-ups remain</h3><ul><li>First real GitHub-hosted publish and GHCR access verification.</li><li>First production migration and post-apply idempotence check.</li><li>Off-server backups and any desired failure notifications.</li><li>Automated SSH deployment only after the manual flow succeeds.</li><li>A remote for the currently local-only infrastructure repository.</li></ul></div>
+        </div>
+        <p><strong>Open registration remains intentional.</strong> The invite gate was removed in the earlier application change; anyone who can reach the deployed registration endpoint can register. No application secret or Vault password is currently required. Package credentials, if private GHCR images are chosen, are a separate operational secret.</p>
+        <p><strong>No speculative infrastructure was added:</strong> no shared VPS-wide Compose stack, database server container, retry/recovery framework, native-runtime compatibility layer, remote secret manager, or new application-user Docker privilege.</p>
+        <p>The release workflow currently targets the x86-64 Linux runner/host combination used by Ariandel. Multi-architecture images, registry signing policies, and zero-downtime orchestration were not needed to establish this deployment flow.</p>
+      </section>
+
+      <section id="handoff">
+        <span class="section-no">10 / HANDOFF</span>
+        <h2>What needs your attention now</h2>
+        <ul class="checklist">
+          <li><strong>Review the product limitation:</strong> decide whether to finish signed-in timer persistence before promoting this branch for everyday use. Recommended: do not describe the current timer as saving account history.</li>
+          <li><strong>Review and publish the changes:</strong> application code commit <code>1f25c74</code> and infrastructure commit <code>78ee582</code>. Nothing has been pushed.</li>
+          <li><strong>Confirm package visibility:</strong> public GHCR packages are the simplest default for this public-code project. Otherwise, supply a read-only pull credential on the VPS.</li>
+          <li><strong>Authorize a maintenance window:</strong> choose when the native service can stop for a verified snapshot/import and traffic switch.</li>
+          <li><strong>Choose off-server backup storage:</strong> without it, losing Ariandel can still lose both the database and its backups.</li>
+          <li><strong>Decide infrastructure remote visibility:</strong> the infrastructure repository currently exists only locally.</li>
+        </ul>
+        <div class="callout success"><h3>Recommended next action</h3><p>Review the application changes and this report, resolve whether the current product behavior is acceptable, then authorize the first publication and host-only Docker provisioning. Follow the staged operator guide for migration. There is no need to redesign the container architecture or finish the obsolete Vault setup.</p></div>
+        <details open>
+          <summary>Useful local checks you can rerun</summary>
+          <div><pre><code># Cubench repository
+uv run --directory api --frozen pytest
+uv run --project api --frozen python -m unittest discover -s ops/tests -v
+pnpm --dir web run check
+
+# Infrastructure repository — preview only
+cd /home/hugo/code/projects/ariandel-infra
+uv run --frozen ansible-lint
+uv run --frozen ansible-playbook site.yml --syntax-check
+uv run --frozen ansible-playbook site.yml --check --diff</code></pre><p>Use a separate Compose project and volume for destructive smoke/recreation tests. The production operator guide explicitly avoids using the local smoke script against the live deployment.</p></div>
+        </details>
+      </section>
+
+      <section id="files">
+        <span class="section-no">11 / FILES &amp; REFERENCES</span>
+        <h2>Where to find the implementation</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><a href="../.github/workflows/publish.yml">.github/workflows/publish.yml</a></td><td>Test, build, publish, and assemble the pinned release bundle.</td></tr>
+            <tr><td><a href="../.github/workflows/ci.yml">.github/workflows/ci.yml</a></td><td>Backend, frontend, restore, and container checks.</td></tr>
+            <tr><td><a href="../compose.yaml">compose.yaml</a></td><td>App-owned production topology and configurable image prefix.</td></tr>
+            <tr><td><a href="../web/Caddyfile">web/Caddyfile</a></td><td>Frontend files, asset 404s, SPA fallback, and API routing.</td></tr>
+            <tr><td><a href="../ops/deployment.md">ops/deployment.md</a></td><td>Detailed operator commands, cutover sequence, and rollback guidance.</td></tr>
+            <tr><td><a href="../ops/restore.py">ops/restore.py</a></td><td>Empty-destination SQLite restore helper.</td></tr>
+            <tr><td><a href="../ops/tests/test_restore.py">ops/tests/test_restore.py</a></td><td>Focused tests of preservation and restore refusal behavior.</td></tr>
+            <tr><td><a href="../ops/smoke.py">ops/smoke.py</a></td><td>Local HTTP/API and container-recreation smoke test.</td></tr>
+            <tr><td><a href="../../ariandel-infra/README.md">../ariandel-infra/README.md</a></td><td>29-line host contract, provisioning commands, and cutover boundary.</td></tr>
+            <tr><td><a href="../../ariandel-infra/site.yml">../ariandel-infra/site.yml</a></td><td>Role orchestration and readiness prerequisite for live routing/backup changes.</td></tr>
+            <tr><td><a href="../../ariandel-infra/roles/cubench/files/cubench-backup">../ariandel-infra/roles/cubench/files/cubench-backup</a></td><td>Consistent, verified container database backup.</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Established patterns behind the choices</h3>
+        <ul>
+          <li><a href="https://docs.docker.com/guides/reactjs/">Docker’s React guide</a> — static frontend images with a web server.</li>
+          <li><a href="https://caddyserver.com/docs/caddyfile/patterns#single-page-apps-spas">Caddy’s SPA patterns</a> — application routing and frontend fallback.</li>
+          <li><a href="https://docs.docker.com/reference/cli/docker/compose/config/">Docker Compose config reference</a> — rendering deployable configuration and resolving image digests.</li>
+          <li><a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry">GitHub Container Registry documentation</a> — workflow tokens, package visibility, and access.</li>
+          <li><a href="https://github.com/penpot/penpot/blob/develop/docker/images/Dockerfile.frontend">Penpot’s frontend image</a> — a public application shipping its frontend server configuration in its repository.</li>
+        </ul>
+        <p class="muted">This report is a self-contained local HTML file: no external fonts, scripts, analytics, or embedded remote assets. Links are optional. Browser Print / Save as PDF is supported. Source-file links work when the report remains in this checkout.</p>
+      </section>
+    </main>
+  </div>
+  <footer>
+    <strong>Cubench / Ariandel</strong> · Preparation and verification report · 28 November 2026<br>
+    Production remains unchanged. This report is a dated record, not a live health dashboard.
+  </footer>
+</div>
+</body>
+</html>

@@ -59,7 +59,8 @@ tar -xzf ~/cubench-release.tar.gz -C ~/cubench-release
 read -r REVISION < ~/cubench-release/REVISION
 [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || exit 1
 RELEASE="/opt/cubench/deployments/$REVISION"
-sudo install -d -o root -g root -m 0755 "$RELEASE"
+# Secure the deployment parents before running Compose with root privileges.
+sudo install -d -o root -g root -m 0755 /opt/cubench /opt/cubench/deployments "$RELEASE"
 sudo install -o root -g root -m 0644 ~/cubench-release/{compose.yaml,restore.py,REVISION} "$RELEASE/"
 sudo docker compose -p cubench -f "$RELEASE/compose.yaml" config --quiet
 sudo docker compose -p cubench -f "$RELEASE/compose.yaml" pull
