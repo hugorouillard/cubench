@@ -22,7 +22,6 @@ function AuthForm({ mode, onSuccess }: AuthFormProps) {
     const submitting = pending === mode
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
-    const [inviteCode, setInviteCode] = useState("")
     const [error, setError] = useState("")
     const isRegister = mode === "register"
     const action = isRegister ? "create account" : "sign in"
@@ -32,8 +31,7 @@ function AuthForm({ mode, onSuccess }: AuthFormProps) {
         if (busy) return
         setError("")
         try {
-            if (isRegister)
-                await register({ username, password, invite_code: inviteCode })
+            if (isRegister) await register({ username, password })
             else await login({ username, password })
             onSuccess?.()
         } catch (authError) {
@@ -86,25 +84,6 @@ function AuthForm({ mode, onSuccess }: AuthFormProps) {
                         onChange={(event) => setPassword(event.target.value)}
                     />
                 </label>
-                {isRegister && (
-                    <label>
-                        <input
-                            required
-                            maxLength={256}
-                            type="password"
-                            autoComplete="off"
-                            aria-describedby="invite-code-help"
-                            aria-label="invite code"
-                            placeholder="invite code"
-                            disabled={busy}
-                            value={inviteCode}
-                            onChange={(event) =>
-                                setInviteCode(event.target.value)
-                            }
-                        />
-                    </label>
-                )}
-
                 {error && (
                     <p className="auth-error" role="alert">
                         {error}
@@ -136,9 +115,6 @@ export const AuthPage = ({ onSuccess }: { onSuccess?: () => void }) => {
                 <button type="button" disabled={busy}>
                     preview account features
                 </button>
-                <p id="invite-code-help">
-                    accounts are invite-only during the beta period (
-                </p>
             </div>
         </main>
     )

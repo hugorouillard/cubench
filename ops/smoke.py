@@ -1,6 +1,5 @@
 """Check the local Compose stack; leaves a test account and solve in its volume."""
 
-import getpass
 import json
 import os
 import secrets
@@ -36,7 +35,6 @@ def request(client, path, method="GET", body=None, expected=200):
 
 
 def main():
-    invite = os.getenv("CUBENCH_SMOKE_INVITE_CODE") or getpass.getpass("Invite code: ")
     cookies = CookieJar()
     client = build_opener(HTTPCookieProcessor(cookies))
     anonymous = build_opener()
@@ -49,12 +47,7 @@ def main():
     assert request(client, "/api/health/ready") == {"status": "ok"}
     request(client, "/api/not-a-route", expected=404)
     request(anonymous, "/api/solves", expected=401)
-    request(client, "/api/auth/register", "POST", {
-        **credentials, "invite_code": secrets.token_urlsafe(32),
-    }, expected=403)
-    account = request(client, "/api/auth/register", "POST", {
-        **credentials, "invite_code": invite,
-    }, expected=201)
+    account = request(client, "/api/auth/register", "POST", credentials, expected=201)
     cookie = next(iter(cookies))
     assert cookie.name == "cubench_session" and not cookie.secure
     assert cookie.has_nonstandard_attr("HttpOnly")

@@ -32,7 +32,6 @@ class Account(BaseModel):
 class RegisterRequest(BaseModel):
     username: str = Field(min_length=3, max_length=32, pattern=r"^[a-zA-Z0-9_-]+$")
     password: str = Field(min_length=8, max_length=128)
-    invite_code: str = Field(min_length=1, max_length=256)
 
     @field_validator("username")
     @classmethod
@@ -48,15 +47,6 @@ class LoginRequest(BaseModel):
     @classmethod
     def normalize_username(cls, value: str) -> str:
         return value.strip().lower()
-
-
-def _invite_code(config: RuntimeConfig) -> str:
-    if config.invite_code is None:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Account login is not configured",
-        )
-    return config.invite_code
 
 
 def hash_password(password: str) -> str:
@@ -167,14 +157,6 @@ def register(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Reserved username"
         )
-    expected_invite = _invite_code(config)
-    if not secrets.compare_digest(
-        payload.invite_code.encode(), expected_invite.encode()
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Invalid invite code"
-        )
-
     created_at = datetime.now(UTC).isoformat()
     try:
         with connect() as connection:

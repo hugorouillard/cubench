@@ -25,10 +25,9 @@ export type Account = AccountDetails & {
 export type RegistrationInput = {
     username: string
     password: string
-    invite_code: string
 }
 
-export type LoginInput = Pick<RegistrationInput, "username" | "password">
+export type LoginInput = RegistrationInput
 
 export type AccountInput = Pick<AccountDetails, "display_name" | "bio">
 

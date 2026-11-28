@@ -85,7 +85,6 @@ def test_solves_are_isolated_by_account(account_client: TestClient) -> None:
         json={
             "username": "user-b",
             "password": "test-password",
-            "invite_code": "test-invite",
         },
     )
     assert response.status_code == 201
@@ -119,7 +118,6 @@ def test_export_contains_account_and_solves(account_client: TestClient) -> None:
         json={
             "username": "user-b",
             "password": "test-password",
-            "invite_code": "test-invite",
         },
     )
     account_b_solve = solve_payload()

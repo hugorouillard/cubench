@@ -28,8 +28,6 @@ services:
       CUBENCH_ENV: production
       CUBENCH_DB_PATH: /data/cubench.db
       CUBENCH_COOKIE_SECURE: "true"
-    env_file:
-      - ./.secrets/api.env
     volumes:
       - data:/data
     healthcheck:

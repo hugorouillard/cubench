@@ -17,11 +17,10 @@ def development_db(tmp_path, monkeypatch):
     monkeypatch.setenv("CUBENCH_DB_PATH", str(path))
     monkeypatch.setenv("CUBENCH_ENV", "development")
     monkeypatch.setenv("CUBENCH_COOKIE_SECURE", "false")
-    monkeypatch.delenv("CUBENCH_INVITE_CODE", raising=False)
     return path
 
 
-def test_startup_seeds_preview_history_without_an_invite(tmp_path, monkeypatch) -> None:
+def test_startup_seeds_preview_history(tmp_path, monkeypatch) -> None:
     development_db(tmp_path, monkeypatch)
     history = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
 
@@ -108,7 +107,6 @@ def test_dev_account_is_unusable_in_production_even_with_copied_database(
 
     monkeypatch.setenv("CUBENCH_ENV", "production")
     monkeypatch.setenv("CUBENCH_COOKIE_SECURE", "true")
-    monkeypatch.setenv("CUBENCH_INVITE_CODE", "production-invite")
     with TestClient(app) as client:
         response = client.post(
             "/api/auth/login",
@@ -123,7 +121,6 @@ def test_dev_account_is_unusable_in_production_even_with_copied_database(
             json={
                 "username": DEV_USERNAME,
                 "password": DEV_PASSWORD,
-                "invite_code": "production-invite",
             },
         ).status_code == 403
 

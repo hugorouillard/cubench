@@ -6,20 +6,17 @@ the app.
 
 ## Local HTTP
 
-Create the runtime secret **once** (do not overwrite it on each start):
-
 ```sh
-install -d -m 700 .secrets
-(umask 077; printf 'CUBENCH_INVITE_CODE=%s\n' "$(openssl rand -hex 24)" > .secrets/api.env)
 docker compose -f compose.yaml -f compose.local.yaml up -d --build --wait
 ```
 
-Open **http://localhost:8080**. Read `.secrets/api.env` locally to get the invite
-code for registration. There is no seeded development login. Set `CUBENCH_PORT`
-in your shell to use another port; use the same value for all commands.
+Open **http://localhost:8080** and register with a username and password.
+Registration is open to anyone who can reach the app. There is no seeded
+development login. Set `CUBENCH_PORT` in your shell to use another port; use the
+same value for all commands.
 
 ```sh
-python3 ops/smoke.py  # prompts for the invite code; recreates both containers
+python3 ops/smoke.py  # recreates both containers
 
 docker compose -f compose.yaml -f compose.local.yaml logs --tail=100
 docker compose -f compose.yaml -f compose.local.yaml down
@@ -40,11 +37,9 @@ and solve. It checks the API through Nginx, not timer UI persistence.
 - Production keeps `CUBENCH_ENV=production`, an absolute database path, and secure
   cookies. Use `docker compose up -d --build --wait` behind HTTPS, without the
   local override. Public HTTPS is not configured by this repository yet.
-- Ordinary API settings live in Compose. `.secrets/api.env` contains only
-  `CUBENCH_INVITE_CODE=...`; it is ignored by Git and excluded from build contexts.
-  Compose injects it at runtime, not during image builds. This is an environment
-  file, not an encrypted secret store: Docker administrators and `docker compose
-  config` can see it. Use `config --quiet` for validation without printing secrets.
+- Ordinary API settings live in Compose. No configured application secret or
+  secret file is currently required. Any future secrets must be supplied at
+  runtime, never committed or baked into images.
 - `CUBENCH_VERSION` optionally labels local images and the frontend build (default
   `local`). Dependencies are installed from committed lockfiles in build stages;
   API runtime runs as UID 10001. Neither image includes local databases or `.env`.

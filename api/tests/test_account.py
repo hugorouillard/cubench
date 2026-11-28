@@ -61,7 +61,6 @@ def test_account_details_are_isolated_by_account(account_client: TestClient) -> 
         json={
             "username": "user-b",
             "password": "test-password",
-            "invite_code": "test-invite",
         },
     )
 

@@ -22,8 +22,7 @@ just install
 just dev
 ```
 
-In `.env`, replace `CUBENCH_INVITE_CODE` with a code of your choosing to enable
-local registration. Enter that same code in the app's **create account** form.
+Create an account at `/login` with a username and password.
 
 For testing with a real account, development mode automatically creates one
 with the **same sample solve history as the preview**. Run the app and sign in

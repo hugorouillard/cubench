@@ -20,7 +20,6 @@ class RuntimeConfig:
 
     environment: str
     db_path: Path
-    invite_code: str | None
     cookie_secure: bool
 
 
@@ -54,12 +53,6 @@ def load_runtime_config() -> RuntimeConfig:
         else Path(__file__).resolve().parents[2] / "data" / "cubench.db"
     )
 
-    invite_code = os.getenv("CUBENCH_INVITE_CODE")
-    if invite_code is not None:
-        invite_code = invite_code.strip()
-    if not invite_code or invite_code == "replace-with-a-private-invite-code":
-        invite_code = None
-
     cookie_secure = _boolean_setting("CUBENCH_COOKIE_SECURE", False)
 
     if environment == "production":
@@ -69,13 +62,10 @@ def load_runtime_config() -> RuntimeConfig:
             raise ConfigError("CUBENCH_DB_PATH must be absolute in production")
         if not cookie_secure:
             raise ConfigError("CUBENCH_COOKIE_SECURE must be true in production")
-        if invite_code is None:
-            raise ConfigError("CUBENCH_INVITE_CODE must be set in production")
 
     return RuntimeConfig(
         environment=environment,
         db_path=db_path,
-        invite_code=invite_code,
         cookie_secure=cookie_secure,
     )
 

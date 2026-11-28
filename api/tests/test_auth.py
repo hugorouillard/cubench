@@ -10,7 +10,6 @@ def registration_payload(**overrides) -> dict:
     return {
         "username": "speedcuber",
         "password": "correct horse battery staple",
-        "invite_code": "test-invite",
         **overrides,
     }
 
@@ -39,15 +38,6 @@ def test_registration_creates_account_and_session(client: TestClient) -> None:
     assert "httponly" in cookie
     assert "samesite=lax" in cookie
     assert f"max-age={SESSION_MAX_AGE}" in cookie
-
-
-def test_registration_requires_the_invite_code(client: TestClient) -> None:
-    response = client.post(
-        "/api/auth/register", json=registration_payload(invite_code="wrong")
-    )
-
-    assert response.status_code == 403
-    assert client.get("/api/auth/session").status_code == 401
 
 
 def test_usernames_are_case_insensitive(client: TestClient) -> None:
@@ -111,27 +101,14 @@ def test_logout_clears_session(client: TestClient) -> None:
     assert client.get("/api/auth/session").status_code == 401
 
 
-def test_account_configuration_is_required(tmp_path, monkeypatch) -> None:
+def test_production_registration_sets_secure_cookie(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("CUBENCH_DB_PATH", str(tmp_path / "test.db"))
-    monkeypatch.setenv("CUBENCH_ENV", "test")
-    monkeypatch.setenv("CUBENCH_COOKIE_SECURE", "false")
-    monkeypatch.delenv("CUBENCH_INVITE_CODE", raising=False)
-
-    with TestClient(app) as client:
-        response = client.post("/api/auth/register", json=registration_payload())
-
-        assert response.status_code == 503
-        with connect() as connection:
-            assert connection.execute("SELECT count(*) FROM accounts").fetchone()[0] == 0
-
-
-def test_secure_cookie_can_be_enabled(tmp_path, monkeypatch) -> None:
-    monkeypatch.setenv("CUBENCH_DB_PATH", str(tmp_path / "test.db"))
-    monkeypatch.setenv("CUBENCH_ENV", "test")
-    monkeypatch.setenv("CUBENCH_INVITE_CODE", "test-invite")
+    monkeypatch.setenv("CUBENCH_ENV", "production")
     monkeypatch.setenv("CUBENCH_COOKIE_SECURE", "true")
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="https://cubench.test") as client:
         response = client.post("/api/auth/register", json=registration_payload())
 
+        assert response.status_code == 201
         assert "secure" in response.headers["set-cookie"].lower()
+        assert client.get("/api/auth/session").status_code == 200
