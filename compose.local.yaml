@@ -1,0 +1,6 @@
+# Explicit HTTP-only override. Never use this behind public HTTPS.
+services:
+  api:
+    environment:
+      CUBENCH_ENV: test
+      CUBENCH_COOKIE_SECURE: "false"

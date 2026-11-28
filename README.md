@@ -35,3 +35,8 @@ just dev
 
 See the [development guide](docs/development.md) for local accounts, tests,
 formatting, and dependency management.
+
+## Docker Compose
+
+See [container setup](ops/README.md) for a local two-service stack, persistent
+SQLite storage, and a repeatable authentication/persistence smoke check.

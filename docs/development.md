@@ -44,7 +44,7 @@ just check     # run all tests, Biome checks, and production build
 
 Frontend formatting and linting use Biome's defaults in `web/biome.json`.
 The sole rule exception allows intentional ARIA groups without requiring form
-fieldsets. CI and deployment run the same read-only Biome checks through
+fieldsets. CI runs the same read-only Biome checks through
 `just check`'s frontend equivalent. Run `just format` before committing; for
 editor integration, use the Biome extension with the project's local version.
 
