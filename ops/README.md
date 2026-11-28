@@ -25,13 +25,13 @@ docker compose -f compose.yaml -f compose.local.yaml down
 The smoke check covers SPA routing, API routing, registration, rejected
 credentials, login/logout, authenticated solve creation, and session/solve
 persistence after container recreation. It leaves a randomly named test account
-and solve. It checks the API through Nginx, not timer UI persistence.
+and solve. It checks the API through Caddy, not timer UI persistence.
 
 ## Layout and configuration
 
-- `compose.yaml` is the production definition: Nginx serves the built SPA and
-  proxies `/api/*` to Uvicorn. Only `127.0.0.1:8080` is published; the API has no
-  host port. No CORS or browser API hostname configuration is needed.
+- `compose.yaml` is the production definition: container Caddy serves the built
+  SPA and proxies `/api/*` to Uvicorn. Only `127.0.0.1:8080` is published; the API
+  has no host port. No CORS or browser API hostname configuration is needed.
 - `compose.local.yaml` explicitly selects `test` mode and non-secure cookies for
   local HTTP, without seeding development data. **Do not use it publicly.**
 - Production keeps `CUBENCH_ENV=production`, an absolute database path, and secure
@@ -48,8 +48,9 @@ and solve. It checks the API through Nginx, not timer UI persistence.
 
 The API ignores forwarded headers; cookie security comes from explicit runtime
 configuration. Future host Caddy should terminate HTTPS and proxy the entire site
-to the loopback web port. Nginx handles internal API routing, including DNS
-re-resolution when the API container is replaced.
+to the loopback web port. Container Caddy listens on HTTP only (`:80`), serves SPA
+routes, and proxies API requests using Compose DNS. It does not manage certificates
+or need persistent TLS storage.
 
 ## Data and existing access
 

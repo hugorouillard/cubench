@@ -12,7 +12,7 @@ ARG CUBENCH_VERSION=local
 ENV CUBENCH_VERSION=$CUBENCH_VERSION
 RUN pnpm run build
 
-FROM nginx:stable-alpine
-COPY web/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/web/dist /usr/share/nginx/html
+FROM caddy:2-alpine
+COPY web/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/web/dist /srv
 EXPOSE 80
