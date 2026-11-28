@@ -2,7 +2,7 @@ name: cubench
 
 services:
   web:
-    image: cubench-web:${CUBENCH_VERSION:-local}
+    image: ${CUBENCH_IMAGE_PREFIX:-cubench}-web:${CUBENCH_VERSION:-local}
     build:
       context: .
       dockerfile: web/Dockerfile
@@ -22,7 +22,7 @@ services:
     restart: unless-stopped
 
   api:
-    image: cubench-api:${CUBENCH_VERSION:-local}
+    image: ${CUBENCH_IMAGE_PREFIX:-cubench}-api:${CUBENCH_VERSION:-local}
     build: ./api
     environment:
       CUBENCH_ENV: production

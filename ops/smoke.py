@@ -46,6 +46,7 @@ def main():
         assert b'<div id="root">' in request(client, route)
     assert request(client, "/api/health/ready") == {"status": "ok"}
     request(client, "/api/not-a-route", expected=404)
+    request(client, "/assets/not-a-real-asset.js", expected=404)
     request(anonymous, "/api/solves", expected=401)
     account = request(client, "/api/auth/register", "POST", credentials, expected=201)
     cookie = next(iter(cookies))

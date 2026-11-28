@@ -80,10 +80,13 @@ handler. Containerization does not reconnect these unfinished features.
 ## Ownership and deployment
 
 `ariandel-infra` owns server provisioning through Ansible, including Docker and
-host Caddy. Cubench owns these Dockerfiles and Compose definitions. App-owned CI
-image publishing and release deployment are future work; nothing here changes
-the VPS or the infrastructure repository.
+host Caddy. Cubench owns these Dockerfiles and Compose definitions.
+The app-owned `publish.yml` workflow tests and publishes GHCR images plus a
+digest-pinned deployment bundle on `v*` tags or manual dispatch. It does not SSH
+to or deploy on the VPS. CI also exercises the local container stack and restore
+helper. The old host-Python deployment machinery remains removed.
 
-The old archive deployment workflow, host-Python/systemd deployment script, and
-release-tag helper have been removed. Existing CI checks remain; tags no longer
-deploy this app. No remote data migration or cutover has been performed.
+Follow [deployment.md](deployment.md) for first migration, manual releases,
+backup verification, and rollback. `ops/restore.py` runs inside the API image as
+a one-off root process; it preserves the snapshot and refuses nonempty target
+directories. No production migration or cutover has been performed.
