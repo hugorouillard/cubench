@@ -41,11 +41,6 @@ dev:
 watch:
     pnpm --dir web exec tsc -b --watch
 
-# Tag and push the next release (patch by default; also accepts minor or major).
-[positional-arguments]
-release bump="patch":
-    bash ops/release.sh "$1"
-
 # Format frontend code, organize imports, and apply safe lint fixes.
 format:
     pnpm --dir web run format

@@ -22,8 +22,7 @@ just install
 just dev
 ```
 
-In `.env`, replace `CUBENCH_INVITE_CODE` with a code of your choosing to enable
-local registration. Enter that same code in the app's **create account** form.
+Create an account at `/login` with a username and password.
 
 For testing with a real account, development mode automatically creates one
 with the **same sample solve history as the preview**. Run the app and sign in
@@ -44,7 +43,7 @@ just check     # run all tests, Biome checks, and production build
 
 Frontend formatting and linting use Biome's defaults in `web/biome.json`.
 The sole rule exception allows intentional ARIA groups without requiring form
-fieldsets. CI and deployment run the same read-only Biome checks through
+fieldsets. CI runs the same read-only Biome checks through
 `just check`'s frontend equivalent. Run `just format` before committing; for
 editor integration, use the Biome extension with the project's local version.
 
