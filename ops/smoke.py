@@ -1,4 +1,4 @@
-"""Check the local Compose stack; leaves a test account and solve in its volume."""
+"""Local Compose check: recreates both containers and leaves a test account and solve."""
 
 import json
 import os

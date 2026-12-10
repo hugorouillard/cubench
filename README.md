@@ -36,7 +36,12 @@ just dev
 See the [development guide](docs/development.md) for local accounts, tests,
 formatting, and dependency management.
 
-## Docker Compose
+## Local Docker Compose
 
-See [container setup](ops/README.md) for a local two-service stack, persistent
-SQLite storage, and a repeatable authentication/persistence smoke check.
+```sh
+docker compose -f compose.yaml -f compose.local.yaml up -d --build --wait
+```
+
+Open http://localhost:8080 and create an account. The override is for local HTTP
+only; `down -v` deletes the database volume. `ariandel-infra` owns production
+host configuration.

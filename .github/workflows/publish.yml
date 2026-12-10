@@ -58,7 +58,6 @@ jobs:
           Path('release/REVISION').write_text(os.environ['GITHUB_SHA'] + '\n')
           PY
           cp ops/restore.py release/restore.py
-          cp ops/deployment.md release/DEPLOYMENT.md
           docker compose -f release/compose.yaml config --quiet
       - name: Save the matching deployment files
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
