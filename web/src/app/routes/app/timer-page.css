@@ -73,7 +73,7 @@
         opacity 125ms ease;
 }
 
-.app--running .timer-readout--hidden {
+[data-phase="running"] .timer-readout--hidden {
     opacity: 0;
 }
 
@@ -173,27 +173,38 @@
     font-size: 1.2rem;
 }
 
-.app--holding .timer-readout {
+:is([data-phase="holding"], [data-phase="inspection-holding"]) .timer-readout {
     color: var(--error-color);
 }
 
-.app--ready .timer-readout {
+:is([data-phase="ready"], [data-phase="inspection-ready"]) .timer-readout {
     color: var(--ready-color);
 }
 
-.app--running .timer-readout,
-.app--inspection .timer-readout {
+:is([data-phase="running"], [data-phase="inspection"]) .timer-readout {
     color: var(--main-color);
 }
 
-.app--running .scramble,
-.app--running .timer-status,
-.app--running .post-solve,
-.app--inspecting .scramble,
-.app--inspecting .timer-status,
-.app--inspecting .post-solve {
-    opacity: 0;
-    pointer-events: none;
+/* The focused clock is centered on the viewport, not on the timer column. */
+.practice-view[data-focused] .practice-workspace {
+    position: fixed;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    place-items: center;
+}
+
+.practice-view[data-focused] .timer-stage {
+    display: contents;
+}
+
+.practice-view[data-focused] .timer-readout {
+    grid-row: auto;
+}
+
+.practice-view[data-focused] :is(.scramble, .timer-results) {
+    display: none;
 }
 
 .timer-controls {

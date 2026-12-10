@@ -229,7 +229,13 @@ export const PracticeRoute = () => {
                     onDismiss={() => setError("")}
                 />
             )}
-            <main className="practice-view page-width">
+            <main
+                className="practice-view page-width"
+                data-phase={phase}
+                data-focused={
+                    inspectionActive || phase === "running" || undefined
+                }
+            >
                 <div className="practice-workspace">
                     <PracticeSettings
                         open={practiceSettingsOpen}

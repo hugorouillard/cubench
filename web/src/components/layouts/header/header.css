@@ -6,20 +6,10 @@
         color 150ms ease;
 }
 
-.site-header--timer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--session-panel-width);
-    gap: var(--workspace-gap);
-}
-
 .site-header-main {
     display: flex;
     align-items: center;
     min-height: 2.25rem;
-}
-
-.site-header--timer .site-header-main {
-    grid-column: 1 / -1;
 }
 
 .brand {
@@ -59,11 +49,6 @@
     font-weight: 400;
     letter-spacing: -0.07em;
     line-height: 1;
-}
-
-.brand-copy small {
-    color: var(--sub-color);
-    font-size: 0.68rem;
 }
 
 .main-nav {
@@ -109,20 +94,8 @@
     color: color-mix(in srgb, var(--nav-item-color) 75%, white);
 }
 
-@media (max-width: 1104px) {
-    .brand-copy small {
-        display: none;
-    }
-}
-
-@media (max-width: 848px) {
-    .site-header--timer {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
 @media (max-width: 720px) {
-    .brand-copy {
+    .app:not(:has(.practice-view[data-focused])) .brand-copy {
         display: none;
     }
 

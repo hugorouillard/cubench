@@ -10,7 +10,7 @@ import { AccountMenu } from "./account-menu"
 export const Header = () => {
     const { account } = useAuth()
     return (
-        <header className="site-header site-header--timer page-width focus-chrome">
+        <header className="site-header page-width">
             <div className="site-header-main">
                 <Link className="brand" to="/" aria-label="Cubench home">
                     <span className="brand-mark" aria-hidden="true">
@@ -26,7 +26,7 @@ export const Header = () => {
                         <strong>cubench</strong>
                     </span>
                 </Link>
-                <nav className="main-nav" aria-label="Main views">
+                <nav className="main-nav focus-chrome" aria-label="Main views">
                     <NavLink
                         to="/"
                         aria-label="Timer"
