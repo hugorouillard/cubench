@@ -1,7 +1,7 @@
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core"
 import { faStopwatch } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faCog, faInfo } from "free-solid-svg-icons-v5"
+import { faCog, faFlagCheckered, faInfo } from "free-solid-svg-icons-v5"
 import { Link, NavLink } from "react-router"
 import "./header.css"
 import type { ReactNode } from "react"
@@ -34,6 +34,20 @@ export const Header = ({ children }: { children: ReactNode }) => {
                         aria-hidden="true"
                     />
                 </NavLink>
+                <button
+                    type="button"
+                    aria-label="Versus"
+                    aria-disabled="true"
+                    title="Versus (coming soon)"
+                    data-nav-item="versus"
+                >
+                    <FontAwesomeIcon
+                        className="app-icon"
+                        icon={faFlagCheckered as IconDefinition}
+                        fixedWidth
+                        aria-hidden="true"
+                    />
+                </button>
                 <button
                     type="button"
                     aria-label="About"

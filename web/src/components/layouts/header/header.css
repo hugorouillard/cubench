@@ -72,6 +72,10 @@
     font-size: 1.05rem;
 }
 
+.main-nav button[data-nav-item="versus"] {
+    --nav-item-color: var(--versus-icon-color);
+}
+
 .main-nav button[data-nav-item="about"] {
     --nav-item-color: var(--about-icon-color);
 }
