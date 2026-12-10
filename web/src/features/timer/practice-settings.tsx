@@ -29,12 +29,17 @@ export const PracticeSettings = ({
     onInspectionChange,
 }: PracticeSettingsProps) => {
     const dialogRef = useRef<HTMLDialogElement>(null)
+    const openerRef = useRef<HTMLButtonElement>(null)
 
     useEffect(() => {
         const dialog = dialogRef.current
         if (!dialog) return
         if (open && !dialog.open) dialog.showModal()
-        else if (!open && dialog.open) dialog.close()
+        else if (!open && dialog.open) {
+            dialog.close()
+            // close() restores focus to the opener. Space should now time a solve.
+            openerRef.current?.blur()
+        }
     }, [open])
 
     return (
@@ -119,6 +124,7 @@ export const PracticeSettings = ({
                 </div>
                 <button
                     className="practice-config-mobile"
+                    ref={openerRef}
                     type="button"
                     onClick={() => onOpenChange(true)}
                     disabled={disabled}
@@ -136,17 +142,6 @@ export const PracticeSettings = ({
                 className="app-dialog"
                 ref={dialogRef}
                 aria-labelledby="practice-dialog-title"
-                onClose={() => {
-                    // Native dialogs restore focus to the opener; release it so Space times a solve.
-                    requestAnimationFrame(() => {
-                        if (
-                            !document.querySelector("dialog[open]") &&
-                            document.activeElement instanceof HTMLElement
-                        ) {
-                            document.activeElement.blur()
-                        }
-                    })
-                }}
                 onCancel={(event) => {
                     event.preventDefault()
                     onOpenChange(false)
