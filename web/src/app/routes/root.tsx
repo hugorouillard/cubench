@@ -1,16 +1,38 @@
-import { useState } from "react"
 import { Outlet } from "react-router"
 import { AppLayout } from "../../components/layouts/app-layout"
-import { createSolveRepository } from "../../solves/solveRepository"
-import { guestSolveStore } from "../../solves/solveStore"
+import { useAuth } from "../../features/auth/useAuth"
+import { ErrorNotification } from "../ErrorNotification"
+import { useSessionState } from "../use-practice-session"
+
+const SessionOutlet = ({ accountId }: { accountId?: number }) => {
+    const session = useSessionState(accountId)
+    return (
+        <>
+            {session.error && (
+                <ErrorNotification
+                    message={session.error.message}
+                    onDismiss={session.dismissError}
+                />
+            )}
+            <Outlet context={session} />
+        </>
+    )
+}
 
 const AppRoot = () => {
-    const [repository] = useState(() =>
-        createSolveRepository(guestSolveStore, async () => []),
-    )
+    const { account, sessionError, dismissSessionError } = useAuth()
     return (
         <AppLayout>
-            <Outlet context={repository} />
+            {sessionError && (
+                <ErrorNotification
+                    message={sessionError}
+                    onDismiss={dismissSessionError}
+                />
+            )}
+            <SessionOutlet
+                key={account?.id ?? "guest"}
+                accountId={account?.id}
+            />
         </AppLayout>
     )
 }

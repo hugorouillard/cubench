@@ -1,5 +1,5 @@
-import { effectiveDuration } from "../features/timer/timer"
 import type { Solve } from "../types"
+import { effectiveDuration } from "./time"
 
 export type DatedSolveRecord = {
     durationMs: number

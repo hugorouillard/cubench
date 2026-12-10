@@ -30,8 +30,6 @@ const solves: Solve[] = [
 
 const defaultProps = {
     disabled: false,
-    pendingSolveIds: [],
-    theme: "catppuccin-mocha",
     onPenalty: vi.fn(),
     onDelete: vi.fn(),
     onClear: vi.fn(),

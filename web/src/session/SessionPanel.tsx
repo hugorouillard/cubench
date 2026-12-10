@@ -1,9 +1,13 @@
 import { faTrashCan } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { lazy, Suspense, useState } from "react"
-import { formatTime } from "../features/timer/timer"
+import {
+    SolveActions,
+    type SolveActionsProps,
+} from "../components/solves/solve-actions"
 import { buildSessionHistory, completedDuration } from "../solves/stats"
-import type { Penalty, Solve } from "../types"
+import { formatTime } from "../solves/time"
+import type { Solve } from "../types"
 import "./SessionPanel.css"
 
 const SessionChart = lazy(() =>
@@ -12,13 +16,8 @@ const SessionChart = lazy(() =>
     })),
 )
 
-type SessionPanelProps = {
+type SessionPanelProps = SolveActionsProps & {
     solves: Solve[]
-    disabled: boolean
-    pendingSolveIds: string[]
-    theme: string
-    onPenalty: (solve: Solve, penalty: Penalty) => Promise<void>
-    onDelete: (solve: Solve) => Promise<void>
     onClear: () => void
 }
 
@@ -34,15 +33,11 @@ function formatSolveDate(value: string): string {
     return date.toLocaleDateString([], { month: "short", day: "numeric" })
 }
 
-export function SessionPanel({
+export const SessionPanel = ({
     solves,
-    disabled,
-    pendingSolveIds,
-    theme,
-    onPenalty,
-    onDelete,
     onClear,
-}: SessionPanelProps) {
+    ...actions
+}: SessionPanelProps) => {
     const [openSolveId, setOpenSolveId] = useState("")
     const successful = solves
         .map((solve) => ({ solve, duration: completedDuration(solve) }))
@@ -75,7 +70,7 @@ export function SessionPanel({
                     </strong>
                     <button
                         type="button"
-                        disabled={disabled || solves.length === 0}
+                        disabled={actions.disabled || solves.length === 0}
                         onClick={onClear}
                         aria-label="Clear times"
                         title="Clear times"
@@ -124,10 +119,7 @@ export function SessionPanel({
                                             </div>
                                         }
                                     >
-                                        <SessionChart
-                                            solves={solves}
-                                            theme={theme}
-                                        />
+                                        <SessionChart solves={solves} />
                                     </Suspense>
                                 </div>
                             </>
@@ -149,7 +141,6 @@ export function SessionPanel({
                         {solves.map((solve, index) => {
                             const solveNumber = solves.length - index
                             const isBest = solve.id === bestSolveId
-                            const pending = pendingSolveIds.includes(solve.id)
                             const rawTime = formatTime(solve.duration_ms)
                             const result = formatTime(
                                 solve.duration_ms,
@@ -198,57 +189,11 @@ export function SessionPanel({
                                         id={`solve-actions-${solve.id}`}
                                         aria-label={`Actions for solve ${solveNumber}`}
                                     >
-                                        <button
-                                            className={
-                                                solve.penalty === "plus2"
-                                                    ? "is-active"
-                                                    : ""
-                                            }
-                                            type="button"
-                                            disabled={disabled || pending}
-                                            onClick={() =>
-                                                void onPenalty(solve, "plus2")
-                                            }
-                                            aria-pressed={
-                                                solve.penalty === "plus2"
-                                            }
-                                            aria-label={`Toggle +2 penalty for solve ${solveNumber}`}
-                                        >
-                                            +2
-                                        </button>
-                                        <button
-                                            className={
-                                                solve.penalty === "dnf"
-                                                    ? "is-active"
-                                                    : ""
-                                            }
-                                            type="button"
-                                            disabled={disabled || pending}
-                                            onClick={() =>
-                                                void onPenalty(solve, "dnf")
-                                            }
-                                            aria-pressed={
-                                                solve.penalty === "dnf"
-                                            }
-                                            aria-label={`Toggle DNF penalty for solve ${solveNumber}`}
-                                        >
-                                            dnf
-                                        </button>
-                                        <button
-                                            className="is-delete"
-                                            type="button"
-                                            disabled={disabled || pending}
-                                            onClick={() => void onDelete(solve)}
-                                            aria-label={`Delete solve ${solveNumber}`}
-                                            title="Delete solve"
-                                        >
-                                            <FontAwesomeIcon
-                                                className="app-icon"
-                                                icon={faTrashCan}
-                                                fixedWidth
-                                                aria-hidden="true"
-                                            />
-                                        </button>
+                                        <SolveActions
+                                            {...actions}
+                                            solve={solve}
+                                            label={`solve ${solveNumber}`}
+                                        />
                                     </div>
                                 </li>
                             )

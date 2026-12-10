@@ -1,5 +1,5 @@
-import { formatTime } from "../features/timer/timer"
 import type { DatedSolveRecord } from "../solves/stats"
+import { formatTime } from "../solves/time"
 import { formatAccountDate } from "./format"
 
 type Best = {

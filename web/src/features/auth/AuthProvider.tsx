@@ -7,8 +7,9 @@ import {
     useRef,
     useState,
 } from "react"
-import * as api from "../../api"
+import { ApiError } from "../../lib/api-client"
 import type { Account, AccountDetails } from "../../types"
+import * as api from "./api/auth"
 import {
     AuthContext,
     type AuthContextValue,
@@ -34,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .catch((error: unknown) => {
                 if (
                     !cancelled &&
-                    !(error instanceof api.ApiError && error.status === 401)
+                    !(error instanceof ApiError && error.status === 401)
                 ) {
                     const message =
                         error instanceof Error

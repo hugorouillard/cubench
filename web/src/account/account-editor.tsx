@@ -1,7 +1,7 @@
 import { faXmark } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { type FormEvent, useEffect, useRef, useState } from "react"
-import { updateAccount } from "../api"
+import { updateAccount } from "../features/account/api/update-account"
 import type { AccountDetails, AccountInput } from "../types"
 
 function fields(account: AccountDetails): AccountInput {

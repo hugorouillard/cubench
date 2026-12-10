@@ -30,10 +30,3 @@ export type RegistrationInput = {
 export type LoginInput = RegistrationInput
 
 export type AccountInput = Pick<AccountDetails, "display_name" | "bio">
-
-export type ExportData = {
-    version: number
-    exported_at: string
-    account: AccountDetails
-    solves: Solve[]
-}

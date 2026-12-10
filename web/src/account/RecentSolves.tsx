@@ -1,8 +1,8 @@
 import { faCrown, faTrashCan } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useMemo, useState } from "react"
-import { formatTime } from "../features/timer/timer"
 import { newestSolvesFirst, personalBestIds } from "../solves/stats"
+import { formatTime } from "../solves/time"
 import type { Penalty, Solve } from "../types"
 import { formatAccountDate } from "./format"
 

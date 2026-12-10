@@ -9,8 +9,8 @@ import {
     getLineChartOptions,
     getTooltipOptions,
 } from "../Charts"
-import { formatTime } from "../features/timer/timer"
 import { chronologicalSolves, completedDuration } from "../solves/stats"
+import { formatTime } from "../solves/time"
 import type { Solve } from "../types"
 import { formatAccountDate } from "./format"
 

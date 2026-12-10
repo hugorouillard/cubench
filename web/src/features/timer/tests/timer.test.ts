@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest"
 import {
     effectiveDuration,
-    formatInspectionTime,
     formatTime,
-    inspectionPenalty,
     togglePenalty,
-} from "../timer"
+} from "../../../solves/time"
+import { formatInspectionTime, inspectionPenalty } from "../timer"
 
 describe("formatTime", () => {
     it("truncates to centiseconds", () => {
