@@ -4,7 +4,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faUser } from "free-solid-svg-icons-v5"
 import { useCallback, useEffect, useRef, useState } from "react"
 import "./account-menu.css"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
+import { ErrorNotification } from "../../components/ui/error-notification"
 import type { Account } from "../../types"
 import { useAuth } from "./use-auth"
 
@@ -14,7 +15,8 @@ type AccountMenuProps = {
 
 export const AccountMenu = ({ account }: AccountMenuProps) => {
     const navigate = useNavigate()
-    const { logout } = useAuth()
+    const { logout, pending } = useAuth()
+    const [error, setError] = useState("")
     const [open, setOpen] = useState(false)
     const menuRef = useRef<HTMLElement>(null)
     const buttonRef = useRef<HTMLButtonElement>(null)
@@ -58,7 +60,13 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
 
     async function signOut() {
         dismissMenu()
-        await logout()
+        try {
+            await logout()
+        } catch (error) {
+            setError(
+                error instanceof Error ? error.message : "Could not sign out.",
+            )
+        }
     }
 
     return (
@@ -128,6 +136,12 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
                 />
                 <span className="account-name">{account.display_name}</span>
             </button>
+            {error && (
+                <ErrorNotification
+                    message={error}
+                    onDismiss={() => setError("")}
+                />
+            )}
             {open && (
                 <div
                     className="account-menu"
@@ -136,7 +150,18 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
                     aria-label="Account actions"
                 >
                     <div className="account-menu-content">
-                        <button type="button" onClick={() => void signOut()}>
+                        <Link
+                            className="account-menu-link"
+                            to="/account"
+                            onClick={dismissMenu}
+                        >
+                            account
+                        </Link>
+                        <button
+                            type="button"
+                            disabled={pending === "logout"}
+                            onClick={() => void signOut()}
+                        >
                             <FontAwesomeIcon
                                 className="app-icon"
                                 icon={faArrowRightFromBracket}

@@ -1,75 +1,50 @@
-import {
-    type QueryClient,
-    useQuery,
-    useQueryClient,
-} from "@tanstack/react-query"
+import { type QueryClient, useQuery } from "@tanstack/react-query"
 import { Navigate, redirect } from "react-router"
 import { AccountDashboard } from "../../../features/account/account-dashboard"
-import {
-    getAccountQueryOptions,
-    useAccount,
-} from "../../../features/account/api/get-account"
+import { sessionQuery } from "../../../features/auth/api/get-session"
 import { useAuth } from "../../../features/auth/use-auth"
 import { getSolvesQueryOptions } from "../../../features/solves/api/solves"
 import { ApiError } from "../../../lib/api-client"
+import type { Account } from "../../../types"
 import { usePracticeSession } from "../../use-practice-session"
 
-export const loader = async (queryClient: QueryClient) => {
-    try {
-        // Recheck the cookie on entry, even if a dashboard is cached.
-        await queryClient.query({ ...getAccountQueryOptions(), staleTime: 0 })
-        return null
-    } catch (error) {
-        if (error instanceof ApiError && error.status === 401) {
-            queryClient.removeQueries({ queryKey: ["account"] })
-            return redirect("/login")
-        }
-        throw error
-    }
+export const loader = async (client: QueryClient) => {
+    // Recheck the cookie on entry, even if a dashboard is cached.
+    const account = await client.query({ ...sessionQuery, staleTime: 0 })
+    if (account) return null
+    client.removeQueries({ queryKey: ["account"] })
+    return redirect("/login")
 }
 
-const SignedInDashboard = ({ accountId }: { accountId: number }) => {
-    const details = useAccount()
-    const history = useQuery({
-        ...getSolvesQueryOptions(accountId),
-        enabled: details.data?.id === accountId,
-    })
-    const queryClient = useQueryClient()
+const SignedInDashboard = ({ account }: { account: Account }) => {
+    const history = useQuery(getSolvesQueryOptions(account.id))
     const { applyAccount } = useAuth()
-    const session = usePracticeSession()
-    if (details.data && details.data.id !== accountId)
+    const { pending, onPenalty, onDelete } = usePracticeSession()
+    if (history.error instanceof ApiError && history.error.status === 401)
         return <Navigate to="/login" replace />
-    const error = details.error ?? history.error
-    if (error instanceof ApiError && error.status === 401)
-        return <Navigate to="/login" replace />
-    if (error)
-        return <p role="alert">Could not load account: {error.message}</p>
-    if (!details.data || !history.data)
+    if (history.isError)
+        return (
+            <p role="alert">
+                Could not load solve history: {history.error.message}
+            </p>
+        )
+    if (history.isPending)
         return <p role="status">loading account history...</p>
     return (
         <AccountDashboard
-            account={details.data}
+            account={account}
             solves={history.data}
-            actions={{
-                disabled: session.pending,
-                onPenalty: session.onPenalty,
-                onDelete: session.onDelete,
-            }}
-            onAccountChange={(updated) => {
-                queryClient.setQueryData(
-                    getAccountQueryOptions().queryKey,
-                    (current) =>
-                        current?.id === updated.id ? updated : current,
-                )
-                applyAccount(updated)
-            }}
+            actions={{ disabled: pending, onPenalty, onDelete }}
+            onAccountChange={applyAccount}
         />
     )
 }
 
 export const AccountRoute = () => {
-    const { account, checking } = useAuth()
-    if (checking) return <p role="status">checking account...</p>
-    if (!account) return <Navigate to="/login" replace />
-    return <SignedInDashboard accountId={account.id} />
+    const { account } = useAuth()
+    return account ? (
+        <SignedInDashboard account={account} />
+    ) : (
+        <Navigate to="/login" replace />
+    )
 }

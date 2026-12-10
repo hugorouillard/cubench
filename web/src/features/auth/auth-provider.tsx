@@ -1,110 +1,62 @@
-import { useQueryClient } from "@tanstack/react-query"
-import {
-    type ReactNode,
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from "react"
-import { ApiError } from "../../lib/api-client"
-import type { Account, AccountDetails } from "../../types"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { type ReactNode, useState } from "react"
+import type { Account } from "../../types"
 import * as api from "./api/auth"
-import {
-    AuthContext,
-    type AuthContextValue,
-    type AuthOperation,
-} from "./use-auth"
+import { sessionQuery } from "./api/get-session"
+import { AuthContext, type AuthOperation } from "./use-auth"
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-    const [account, setAccount] = useState<Account | null>(null)
-    const [checking, setChecking] = useState(true)
+    const client = useQueryClient()
+    const session = useQuery(sessionQuery)
     const [pending, setPending] = useState<AuthOperation | null>(null)
-    const [sessionError, setSessionError] = useState("")
-    // Prevent overlapping commands even before React renders the pending state.
-    const operationInFlight = useRef(false)
-    const queryClient = useQueryClient()
 
-    useEffect(() => {
-        let cancelled = false
-        void api
-            .getAuthSession()
-            .then((restoredAccount) => {
-                if (!cancelled) setAccount(restoredAccount)
-            })
-            .catch((error: unknown) => {
-                if (
-                    !cancelled &&
-                    !(error instanceof ApiError && error.status === 401)
-                ) {
-                    const message =
-                        error instanceof Error
-                            ? error.message
-                            : "Something went wrong"
-                    setSessionError(
-                        `Could not restore account; continuing as guest: ${message}`,
-                    )
-                }
-            })
-            .finally(() => {
-                if (!cancelled) setChecking(false)
-            })
-        return () => {
-            cancelled = true
+    const changeIdentity = async (
+        operation: AuthOperation,
+        request: () => Promise<Account | null>,
+    ) => {
+        setPending(operation)
+        try {
+            const account = await request()
+            await client.cancelQueries({ queryKey: sessionQuery.queryKey })
+            client.removeQueries({ queryKey: ["account"] })
+            client.setQueryData(sessionQuery.queryKey, account)
+        } finally {
+            setPending(null)
         }
-    }, [])
+    }
 
-    const run = useCallback(
-        async (
-            operation: AuthOperation,
-            request: () => Promise<Account | null>,
-        ): Promise<void> => {
-            if (checking || operationInFlight.current) {
-                throw new Error(
-                    "An authentication operation is already in progress",
-                )
-            }
-            operationInFlight.current = true
-            setPending(operation)
-            try {
-                const nextAccount = await request()
-                // account queries must never cross a sign-in/sign-out boundary.
-                await queryClient.cancelQueries({ queryKey: ["account"] })
-                queryClient.removeQueries({ queryKey: ["account"] })
-                setAccount(nextAccount)
-                setSessionError("")
-            } finally {
-                operationInFlight.current = false
-                setPending(null)
-            }
-        },
-        [checking, queryClient],
+    return (
+        <AuthContext.Provider
+            value={{
+                account: session.data ?? null,
+                checking: session.isPending,
+                pending,
+                sessionError: session.error
+                    ? `Could not check your account: ${session.error.message}`
+                    : "",
+                dismissSessionError: () =>
+                    client.setQueryData(
+                        sessionQuery.queryKey,
+                        session.data ?? null,
+                    ),
+                login: (input) =>
+                    changeIdentity("login", () => api.login(input)),
+                register: (input) =>
+                    changeIdentity("register", () => api.register(input)),
+                logout: () =>
+                    changeIdentity("logout", async () => {
+                        await api.logout()
+                        return null
+                    }),
+                applyAccount: (updated) =>
+                    client.setQueryData(sessionQuery.queryKey, (current) =>
+                        current?.id === updated.id
+                            ? { ...current, ...updated }
+                            : current,
+                    ),
+            }}
+        >
+            {children}
+        </AuthContext.Provider>
     )
-
-    const applyAccount = useCallback((updated: AccountDetails) => {
-        setAccount((current) =>
-            current?.id === updated.id ? { ...current, ...updated } : current,
-        )
-    }, [])
-
-    const value = useMemo<AuthContextValue>(
-        () => ({
-            account,
-            checking,
-            pending,
-            sessionError,
-            dismissSessionError: () => setSessionError(""),
-            login: (input) => run("login", () => api.login(input)),
-            register: (input) => run("register", () => api.register(input)),
-            logout: () =>
-                run("logout", async () => {
-                    await api.logout()
-                    return null
-                }),
-            applyAccount,
-        }),
-        [account, checking, pending, sessionError, run, applyAccount],
-    )
-
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

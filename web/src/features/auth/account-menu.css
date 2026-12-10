@@ -75,7 +75,8 @@
     box-shadow: 0 0 0 0.375rem var(--bg-color);
 }
 
-.account-menu button {
+.account-menu button,
+.account-menu .account-menu-link {
     width: 100%;
     height: auto;
     display: flex;
@@ -89,7 +90,19 @@
     white-space: nowrap;
 }
 
-.account-menu button:hover {
+/* On touch the identity button opens the menu instead of navigating. */
+.account-menu .account-menu-link {
+    display: none;
+    text-decoration: none;
+}
+@media (pointer: coarse) {
+    .account-menu .account-menu-link {
+        display: flex;
+    }
+}
+
+.account-menu button:hover,
+.account-menu a:hover {
     color: var(--text-color);
 }
 
