@@ -2,11 +2,10 @@ import { randomScrambleForEvent } from "cubing/scramble"
 import { useEffect, useState } from "react"
 
 export const useScramble = () => {
-    const [index, setIndex] = useState(0)
     const [scramble, setScramble] = useState("")
     const [error, setError] = useState("")
-    // biome-ignore lint/correctness/useExhaustiveDependencies: Generate a new scramble on each request.
     useEffect(() => {
+        if (scramble || error) return
         let cancelled = false
         randomScrambleForEvent("333")
             .then((result) => {
@@ -19,11 +18,10 @@ export const useScramble = () => {
         return () => {
             cancelled = true
         }
-    }, [index])
+    }, [scramble, error])
     const next = () => {
         setScramble("")
         setError("")
-        setIndex((i) => i + 1)
     }
     return { scramble, error, next }
 }

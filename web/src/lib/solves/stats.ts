@@ -34,10 +34,6 @@ export function chronologicalSolves(solves: readonly Solve[]): Solve[] {
     return [...solves].sort(compareSolveOrder)
 }
 
-export function newestSolvesFirst(solves: readonly Solve[]): Solve[] {
-    return [...solves].sort((left, right) => compareSolveOrder(right, left))
-}
-
 function mean(durations: number[]): number | null {
     return durations.length
         ? Math.round(
@@ -100,12 +96,7 @@ export function summarizeSolves(solves: readonly Solve[]) {
 export function personalBestIds(solves: readonly Solve[]): Set<string> {
     let best = Infinity
     const ids = new Set<string>()
-    const chronological = [...solves].sort(
-        (left, right) =>
-            new Date(left.recorded_at).getTime() -
-            new Date(right.recorded_at).getTime(),
-    )
-    for (const solve of chronological) {
+    for (const solve of chronologicalSolves(solves)) {
         const duration = completedDuration(solve)
         if (duration !== null && duration < best) {
             best = duration

@@ -10,7 +10,6 @@ import {
     faPalette,
     faShieldAlt,
 } from "free-solid-svg-icons-v5"
-import { DEFAULT_THEME, THEME_OPTIONS } from "../../lib/theme"
 import "./footer.css"
 
 declare const __CUBENCH_VERSION__: string
@@ -106,12 +105,11 @@ export const Footer = () => {
                         aria-hidden="true"
                     />
                     <span className="sr-only">Theme</span>
-                    <select defaultValue={DEFAULT_THEME} disabled>
-                        {THEME_OPTIONS.map((option) => (
-                            <option key={option.id} value={option.id}>
-                                {option.label}
-                            </option>
-                        ))}
+                    <select disabled defaultValue="catppuccin-mocha">
+                        <option value="catppuccin-mocha">
+                            catppuccin / mocha
+                        </option>
+                        <option value="serika-dark">serika dark</option>
                     </select>
                 </label>
                 <a

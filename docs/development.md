@@ -28,6 +28,19 @@ For testing with a real account, development mode automatically creates one
 with sample solve history. Run the app and sign in
 at `/login` with username `cubench_dev` and password `dev-password`.
 
+## How a solve moves through the app
+
+- `web/src/app/routes/app/practice.tsx` ties the keyboard timer, scramble, and
+  session panel together. Timer phase controls the focused layout, not routing.
+- `web/src/app/use-practice-session.ts` holds the current session above the route
+  outlet. Navigation preserves it; a reload or identity change starts an empty
+  session. Guest solves stay in memory. For a signed-in user, successful API
+  writes update the session and invalidate that account's solve history query.
+- `/account` rechecks the server session, then reads lifetime history from
+  `/api/solves`. Clearing the timer session never deletes that history.
+- Compose features in `app/`. Shared solve rules live in `lib/solves/`; the
+  two views share the penalty/delete buttons, not a row layout or a repository.
+
 ## Useful commands
 
 ```bash

@@ -3,7 +3,6 @@ import type { Penalty, Solve } from "../../../types"
 import {
     buildSessionHistory,
     lifetimeSolveSummary,
-    newestSolvesFirst,
     personalBestIds,
     summarizeSolves,
     trimmedAverage,
@@ -24,20 +23,6 @@ function solve(
         created_at: timestamp,
     }
 }
-
-it("sorts newest first with an id tie-breaker without mutating its input", () => {
-    const input = [
-        solve(10_000),
-        { ...solve(11_000, "none", 1), id: "a" },
-        { ...solve(12_000, "none", 1), id: "b" },
-    ]
-    expect(newestSolvesFirst(input).map(({ id }) => id)).toEqual([
-        "b",
-        "a",
-        "0",
-    ])
-    expect(input.map(({ id }) => id)).toEqual(["0", "a", "b"])
-})
 
 describe("trimmedAverage", () => {
     it("drops the fastest and slowest results", () => {
