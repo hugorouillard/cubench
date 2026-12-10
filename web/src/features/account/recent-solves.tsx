@@ -1,43 +1,33 @@
-import { faCrown, faTrashCan } from "@fortawesome/free-solid-svg-icons"
+import { faCrown } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useMemo, useState } from "react"
-import { newestSolvesFirst, personalBestIds } from "../../lib/solves/stats"
+import {
+    SolveActions,
+    type SolveActionsProps,
+} from "../../components/solves/solve-actions"
+import { personalBestIds } from "../../lib/solves/stats"
 import { formatTime } from "../../lib/solves/time"
-import type { Penalty, Solve } from "../../types"
+import type { Solve } from "../../types"
 import { formatAccountDate } from "./format"
 
 const PAGE_SIZE = 10
 
 export const RecentSolves = ({
     solves,
-    onPenalty,
-    onDelete,
+    actions,
 }: {
     solves: Solve[]
-    onPenalty?: (solve: Solve, penalty: Penalty) => Promise<void>
-    onDelete?: (solve: Solve) => Promise<void>
+    actions: SolveActionsProps
 }) => {
     const [limit, setLimit] = useState(PAGE_SIZE)
-    const [pendingIds, setPendingIds] = useState<string[]>([])
-    const recent = useMemo(() => newestSolvesFirst(solves), [solves])
     const bestIds = useMemo(() => personalBestIds(solves), [solves])
-
-    async function withPending(solve: Solve, action: () => Promise<void>) {
-        setPendingIds((current) => [...current, solve.id])
-        try {
-            await action()
-        } finally {
-            setPendingIds((current) => current.filter((id) => id !== solve.id))
-        }
-    }
-
     return (
         <section
             className="account-recent"
             aria-labelledby="account-recent-title"
         >
             <h2 id="account-recent-title">recent solves</h2>
-            {recent.length === 0 ? (
+            {solves.length === 0 ? (
                 <p className="account-recent-empty">
                     No solves yet. Your results will appear here after your
                     first solve.
@@ -57,17 +47,13 @@ export const RecentSolves = ({
                                     <th scope="col">penalty</th>
                                     <th scope="col">scramble</th>
                                     <th scope="col">date</th>
-                                    {onPenalty && onDelete && (
-                                        <th scope="col">
-                                            <span className="sr-only">
-                                                actions
-                                            </span>
-                                        </th>
-                                    )}
+                                    <th scope="col">
+                                        <span className="sr-only">actions</span>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {recent.slice(0, limit).map((solve) => (
+                                {solves.slice(0, limit).map((solve) => (
                                     <tr key={solve.id}>
                                         <td className="account-recent-pb">
                                             {bestIds.has(solve.id) && (
@@ -115,91 +101,25 @@ export const RecentSolves = ({
                                                 </small>
                                             </time>
                                         </td>
-                                        {onPenalty && onDelete && (
-                                            <td className="account-recent-actions">
-                                                <div>
-                                                    <button
-                                                        type="button"
-                                                        disabled={pendingIds.includes(
-                                                            solve.id,
-                                                        )}
-                                                        aria-pressed={
-                                                            solve.penalty ===
-                                                            "plus2"
-                                                        }
-                                                        aria-label={`Toggle +2 penalty for ${formatTime(solve.duration_ms)} solve`}
-                                                        onClick={() =>
-                                                            void withPending(
-                                                                solve,
-                                                                () =>
-                                                                    onPenalty(
-                                                                        solve,
-                                                                        "plus2",
-                                                                    ),
-                                                            )
-                                                        }
-                                                    >
-                                                        +2
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        disabled={pendingIds.includes(
-                                                            solve.id,
-                                                        )}
-                                                        aria-pressed={
-                                                            solve.penalty ===
-                                                            "dnf"
-                                                        }
-                                                        aria-label={`Toggle DNF penalty for ${formatTime(solve.duration_ms)} solve`}
-                                                        onClick={() =>
-                                                            void withPending(
-                                                                solve,
-                                                                () =>
-                                                                    onPenalty(
-                                                                        solve,
-                                                                        "dnf",
-                                                                    ),
-                                                            )
-                                                        }
-                                                    >
-                                                        dnf
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        disabled={pendingIds.includes(
-                                                            solve.id,
-                                                        )}
-                                                        aria-label={`Delete ${formatTime(solve.duration_ms)} solve`}
-                                                        onClick={() =>
-                                                            void withPending(
-                                                                solve,
-                                                                () =>
-                                                                    onDelete(
-                                                                        solve,
-                                                                    ),
-                                                            )
-                                                        }
-                                                    >
-                                                        <FontAwesomeIcon
-                                                            icon={faTrashCan}
-                                                            aria-hidden="true"
-                                                        />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        )}
+                                        <td className="account-recent-actions">
+                                            <div>
+                                                <SolveActions
+                                                    solve={solve}
+                                                    label={`${formatTime(solve.duration_ms)} solve`}
+                                                    {...actions}
+                                                />
+                                            </div>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     </div>
-                    {limit < recent.length && (
+                    {limit < solves.length && (
                         <button
                             className="account-load-more"
                             type="button"
-                            onClick={() =>
-                                setLimit((current) => current + PAGE_SIZE)
-                            }
+                            onClick={() => setLimit(limit + PAGE_SIZE)}
                         >
                             load more
                         </button>

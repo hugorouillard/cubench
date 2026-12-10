@@ -11,7 +11,7 @@ import { formatAccountDate, formatSolvingTime } from "./format"
 type AccountSummaryProps = {
     account: AccountDetails
     lifetime: LifetimeSolveSummary & ActivitySummary
-    onEdit?: () => void
+    onEdit: () => void
 }
 
 const FittedName = ({ name }: { name: string }) => {
@@ -133,17 +133,15 @@ export const AccountSummary = ({
                     </div>
                 </div>
             </div>
-            {onEdit && (
-                <button
-                    className="account-edit"
-                    type="button"
-                    onClick={onEdit}
-                    aria-label="Edit account"
-                    title="Edit account"
-                >
-                    <FontAwesomeIcon icon={faPen} aria-hidden="true" />
-                </button>
-            )}
+            <button
+                className="account-edit"
+                type="button"
+                onClick={onEdit}
+                aria-label="Edit account"
+                title="Edit account"
+            >
+                <FontAwesomeIcon icon={faPen} aria-hidden="true" />
+            </button>
         </section>
     )
 }

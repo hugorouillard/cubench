@@ -1,82 +1,59 @@
 import { faXmark } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { type FormEvent, useEffect, useRef, useState } from "react"
-import type { AccountDetails, AccountInput } from "../../types"
+import { useMutation } from "@tanstack/react-query"
+import { useEffect, useRef, useState } from "react"
+import type { AccountDetails } from "../../types"
 import { updateAccount } from "./api/update-account"
 
-function fields(account: AccountDetails): AccountInput {
-    return { display_name: account.display_name, bio: account.bio }
-}
-
 export const AccountEditor = ({
-    open,
     account,
     onClose,
     onSaved,
-    onError,
 }: {
-    open: boolean
     account: AccountDetails
     onClose: () => void
-    onSaved: (account: AccountDetails) => void
-    onError: (message: string) => void
+    onSaved: (updated: AccountDetails) => void
 }) => {
-    const dialogRef = useRef<HTMLDialogElement>(null)
-    const [draft, setDraft] = useState<AccountInput>(() => fields(account))
-    const [saving, setSaving] = useState(false)
-
-    useEffect(() => {
-        const dialog = dialogRef.current
-        if (!dialog) return
-        if (open && !dialog.open) {
-            setDraft(fields(account))
-            dialog.showModal()
-        } else if (!open && dialog.open) dialog.close()
-    }, [open, account])
-
-    async function submit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-        const input = {
-            display_name: draft.display_name.trim(),
-            bio: draft.bio.trim(),
-        }
-        if (!input.display_name) return
-
-        setSaving(true)
-        try {
-            const saved = await updateAccount(input)
-            onSaved(saved)
+    const dialog = useRef<HTMLDialogElement>(null)
+    const [name, setName] = useState(account.display_name)
+    const [bio, setBio] = useState(account.bio)
+    const save = useMutation({
+        mutationFn: updateAccount,
+        onSuccess: (updated) => {
+            onSaved(updated)
             onClose()
-        } catch (error) {
-            onError(
-                `Could not update account: ${error instanceof Error ? error.message : "Something went wrong"}`,
-            )
-        } finally {
-            setSaving(false)
-        }
-    }
+        },
+    })
+    useEffect(() => {
+        dialog.current?.showModal()
+    }, [])
 
     return (
         <dialog
-            id="account-editor-dialog"
             className="account-editor-dialog"
-            ref={dialogRef}
+            ref={dialog}
             aria-labelledby="account-editor-title"
             onClose={onClose}
             onCancel={(event) => {
-                if (saving) event.preventDefault()
+                if (save.isPending) event.preventDefault()
             }}
             onMouseDown={(event) => {
-                if (event.target === event.currentTarget && !saving) onClose()
+                if (event.target === event.currentTarget && !save.isPending)
+                    onClose()
             }}
         >
-            <form onSubmit={(event) => void submit(event)}>
+            <form
+                onSubmit={(event) => {
+                    event.preventDefault()
+                    save.mutate({ display_name: name.trim(), bio: bio.trim() })
+                }}
+            >
                 <header>
                     <h2 id="account-editor-title">edit account</h2>
                     <button
                         type="button"
                         onClick={onClose}
-                        disabled={saving}
+                        disabled={save.isPending}
                         aria-label="Close account editor"
                     >
                         <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
@@ -89,13 +66,8 @@ export const AccountEditor = ({
                         required
                         maxLength={40}
                         autoComplete="name"
-                        value={draft.display_name}
-                        onChange={(event) =>
-                            setDraft({
-                                ...draft,
-                                display_name: event.target.value,
-                            })
-                        }
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
                     />
                 </label>
                 <label>
@@ -103,19 +75,25 @@ export const AccountEditor = ({
                     <textarea
                         maxLength={160}
                         rows={4}
-                        value={draft.bio}
-                        onChange={(event) =>
-                            setDraft({ ...draft, bio: event.target.value })
-                        }
+                        value={bio}
+                        onChange={(event) => setBio(event.target.value)}
                     />
-                    <small>{draft.bio.length}/160</small>
+                    <small>{bio.length}/160</small>
                 </label>
+                {save.error && <p role="alert">{save.error.message}</p>}
                 <div className="account-editor-actions">
-                    <button type="button" onClick={onClose} disabled={saving}>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        disabled={save.isPending}
+                    >
                         cancel
                     </button>
-                    <button type="submit" disabled={saving}>
-                        {saving ? "saving..." : "save account"}
+                    <button
+                        type="submit"
+                        disabled={save.isPending || !name.trim()}
+                    >
+                        {save.isPending ? "saving..." : "save account"}
                     </button>
                 </div>
             </form>

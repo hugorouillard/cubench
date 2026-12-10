@@ -67,13 +67,6 @@ ensure UID 10001 can write the database **and its directory**. Use SQLite's back
 API or a cleanly stopped source, not a live copy of just the `.db` file. An actual
 data import and backup/restore rehearsal remain separate work before cutover.
 
-## Current product gaps
-
-`web/src/app/routes/root.tsx` always uses `guestSolveStore`, so timer results are
-in-memory even after login and disappear on reload. The backend solve endpoints
-work, but are disconnected from the current timer. `/account` renders basic
-account details rather than the older statistics page. Containerization does not reconnect these unfinished features.
-
 ## Ownership and deployment
 
 `ariandel-infra` owns server provisioning through Ansible, including Docker and

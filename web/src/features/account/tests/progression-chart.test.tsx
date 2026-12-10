@@ -56,12 +56,7 @@ describe("account progression", () => {
             solve(4),
             solve(5),
         ]
-        render(
-            <AccountProgression
-                solves={[...solves].reverse()}
-                theme="catppuccin-mocha"
-            />,
-        )
+        render(<AccountProgression solves={[...solves].reverse()} />)
 
         const { data } = chartData()
         expect(data.labels).toEqual(["#1", "#2", "#3", "#5", "#6"])
@@ -123,12 +118,7 @@ describe("account progression", () => {
                             : 10_000,
             }))
             solves.push(solve(1, "dnf"), solve(3, "dnf"))
-            render(
-                <AccountProgression
-                    solves={solves.reverse()}
-                    theme="catppuccin-mocha"
-                />,
-            )
+            render(<AccountProgression solves={solves.reverse()} />)
 
             const { data } = chartData()
             expect(data.datasets[0].data).toHaveLength(size + 1)
@@ -141,23 +131,10 @@ describe("account progression", () => {
         },
     )
 
-    it("reads updated theme colors when the theme changes", () => {
-        const solves = [solve(0)]
-        const { rerender } = render(
-            <AccountProgression solves={solves} theme="catppuccin-mocha" />,
-        )
-        expect(chartData().data.datasets[4].borderColor).toBe("#cba6f7")
-
-        document.documentElement.style.setProperty("--main-color", "#e2b714")
-        rerender(<AccountProgression solves={solves} theme="serika-dark" />)
-        expect(chartData().data.datasets[4].borderColor).toBe("#e2b714")
-    })
-
     it("toggles PB and each average independently without hiding solve dots", () => {
         render(
             <AccountProgression
                 solves={Array.from({ length: 50 }, (_, index) => solve(index))}
-                theme="catppuccin-mocha"
             />,
         )
         const controls = screen.getByRole("group", {
@@ -196,12 +173,7 @@ describe("account progression", () => {
     })
 
     it("shows an empty state when there are no completed solves", () => {
-        render(
-            <AccountProgression
-                solves={[solve(0, "dnf")]}
-                theme="catppuccin-mocha"
-            />,
-        )
+        render(<AccountProgression solves={[solve(0, "dnf")]} />)
         expect(
             screen.getByText(
                 "Your progression will appear after your first completed solve.",

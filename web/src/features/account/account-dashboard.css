@@ -6,29 +6,6 @@
     padding-bottom: 4rem;
 }
 
-.account-page-state {
-    min-height: 55vh;
-    align-items: center;
-    justify-content: center;
-    color: var(--sub-readable-color);
-}
-
-.account-page button,
-.account-page select,
-.account-editor-dialog button {
-    -webkit-tap-highlight-color: transparent;
-}
-
-.account-page button:focus-visible,
-.account-page select:focus-visible,
-.account-page summary:focus-visible,
-.account-editor-dialog button:focus-visible,
-.account-editor-dialog input:focus-visible,
-.account-editor-dialog textarea:focus-visible {
-    outline: 2px solid var(--text-color);
-    outline-offset: 2px;
-}
-
 .account-summary,
 .account-bests {
     border-radius: var(--roundness);
@@ -70,6 +47,9 @@
 
 .account-summary-identity-text h1 {
     width: max-content;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     margin: 0 0 0.25rem;
     color: var(--text-color);
     font-size: 2rem;
