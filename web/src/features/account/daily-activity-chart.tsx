@@ -52,9 +52,6 @@ export const DailyActivityChart = ({
     const days = cells.filter((cell) => cell.inRange)
     const thresholds = activityThresholds(days.map((cell) => cell.count))
     const layoutStyle = { "--calendar-weeks": weeks.length } as CSSProperties
-    const columns = {
-        gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
-    }
     const rangeValue = range.kind === "rolling" ? "current" : String(range.year)
     const period = range.kind === "rolling" ? "the last 12 months" : range.year
 
@@ -119,7 +116,6 @@ export const DailyActivityChart = ({
                         </div>
                         <div
                             className="account-calendar-grid"
-                            style={columns}
                             aria-hidden="true"
                         >
                             {cells.map((cell) => {
@@ -138,7 +134,6 @@ export const DailyActivityChart = ({
                         </div>
                         <div
                             className="account-calendar-months"
-                            style={columns}
                             aria-hidden="true"
                         >
                             {months.map((month) => (

@@ -38,10 +38,6 @@
     font-weight: 400;
 }
 
-.notification-copy span {
-    flex: 1;
-}
-
 .notification button {
     width: 1.5rem;
     height: 1.5rem;

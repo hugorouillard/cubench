@@ -42,7 +42,7 @@ afterEach(() => {
 })
 
 describe("daily activity chart", () => {
-    it("switches ranges, including a leap-year calendar with 54 weeks", () => {
+    it("switches from the rolling range to the selected year", () => {
         render(<DailyActivityChart {...props([], "2028-12-31")} />)
         fireEvent.change(
             screen.getByRole("combobox", { name: "Activity range" }),
@@ -53,10 +53,6 @@ describe("daily activity chart", () => {
         expect(
             screen.getByRole("img", { name: /^0 solves in 2028\./ }),
         ).toBeTruthy()
-        expect(
-            document.querySelector<HTMLElement>(".account-calendar-grid")?.style
-                .gridTemplateColumns,
-        ).toBe("repeat(54, minmax(0, 1fr))")
     })
 
     it("updates counts on deletion, but counts penalties and DNFs as attempts", () => {

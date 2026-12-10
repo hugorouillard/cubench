@@ -42,13 +42,8 @@
 }
 
 .footer-links a:hover,
-.footer-version:hover,
-.footer-theme:hover {
+.footer-version:hover {
     color: var(--text-color);
-}
-
-.footer-link {
-    align-items: center;
 }
 
 .footer-version,
@@ -90,10 +85,6 @@
     text-align: right;
 }
 
-.footer-theme {
-    cursor: pointer;
-}
-
 .footer-theme select {
     max-width: 11rem;
     appearance: none;
@@ -101,8 +92,7 @@
     padding: 0;
     color: inherit;
     background: transparent;
-    cursor: pointer;
-    font-size: inherit;
+    opacity: 1;
 }
 
 .footer-version {

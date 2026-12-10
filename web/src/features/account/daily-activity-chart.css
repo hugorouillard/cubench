@@ -87,9 +87,14 @@
     grid-row: 6;
 }
 
+.account-calendar-grid,
+.account-calendar-months {
+    display: grid;
+    grid-template-columns: repeat(var(--calendar-weeks), minmax(0, 1fr));
+}
+
 .account-calendar-grid {
     grid-area: grid;
-    display: grid;
     grid-auto-flow: column;
     grid-template-rows: repeat(7, 1fr);
     gap: 0.25rem;
@@ -125,7 +130,6 @@
 
 .account-calendar-months {
     grid-area: months;
-    display: grid;
     column-gap: 0.25rem;
     color: var(--sub-readable-color);
     font-size: 0.75rem;

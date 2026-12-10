@@ -203,9 +203,7 @@ export const AccountProgression = ({ solves }: { solves: Solve[] }) => {
             className="account-progression"
             aria-labelledby="account-progression-title"
         >
-            <header className="account-progression-header">
-                <h2 id="account-progression-title">progression</h2>
-            </header>
+            <h2 id="account-progression-title">progression</h2>
             {plotted.length ? (
                 <div className="account-progression-chart">
                     <Line

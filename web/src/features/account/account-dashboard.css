@@ -192,23 +192,12 @@
 .account-progression {
     min-width: 0;
 }
-.account-progression-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    margin-bottom: 1rem;
-}
-.account-progression h2 {
-    margin: 0;
+.account-progression h2,
+.account-recent h2 {
+    margin: 0 0 1rem;
     color: var(--sub-readable-color);
     font-size: 1rem;
     font-weight: 400;
-}
-.account-progression-header span {
-    color: var(--sub-readable-color);
-    font-size: 0.75rem;
 }
 
 .account-progression-chart {
@@ -282,12 +271,6 @@
 
 .account-recent {
     min-width: 0;
-}
-.account-recent h2 {
-    margin: 0 0 1rem;
-    color: var(--sub-readable-color);
-    font-size: 1rem;
-    font-weight: 400;
 }
 .account-recent-empty {
     padding: 3rem 1rem;

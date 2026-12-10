@@ -240,8 +240,7 @@
 }
 
 .mobile-config-group button,
-.mobile-config-value,
-.mobile-config-group select {
+.mobile-config-value {
     width: 100%;
     min-height: 2.75rem;
     border: 0;
@@ -259,10 +258,6 @@
 .mobile-config-value {
     display: grid;
     place-items: center;
-}
-
-.mobile-config-group select {
-    padding-right: 2rem;
 }
 
 .mobile-config-separator {

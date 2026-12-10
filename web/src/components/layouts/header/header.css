@@ -1,12 +1,6 @@
 .site-header {
     z-index: 10;
-    min-height: 2.25rem;
-    transition:
-        opacity 180ms ease,
-        color 150ms ease;
-}
 
-.site-header-main {
     display: flex;
     align-items: center;
     min-height: 2.25rem;
@@ -36,14 +30,7 @@
 }
 
 .brand-copy {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    gap: 0.65rem;
     white-space: nowrap;
-}
-
-.brand-copy strong {
     font-family: "Lexend Deca", sans-serif;
     font-size: 1.85rem;
     font-weight: 400;
