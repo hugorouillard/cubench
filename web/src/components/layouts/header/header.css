@@ -63,10 +63,9 @@
         opacity 125ms ease;
 }
 
-.main-nav .sign-in {
+.main-nav [data-nav-item="login"] {
+    --nav-item-color: var(--login-icon-color);
     margin-inline-start: auto;
-    width: auto;
-    font-size: 0.8rem;
 }
 
 .main-nav .app-icon {
@@ -81,11 +80,11 @@
     --nav-item-color: var(--settings-icon-color);
 }
 
-.main-nav button[data-nav-item] {
+.main-nav > [data-nav-item] {
     color: var(--nav-item-color);
 }
 
-.main-nav button[data-nav-item]:hover {
+.main-nav > [data-nav-item]:hover {
     color: color-mix(in srgb, var(--nav-item-color) 75%, white);
 }
 

@@ -1,3 +1,6 @@
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import { faUser } from "free-regular-svg-icons-v5"
 import { NavLink, Outlet } from "react-router"
 import { AppLayout } from "../../components/layouts/app-layout"
 import { ErrorNotification } from "../../components/ui/error-notification"
@@ -28,8 +31,18 @@ const AppRoot = () => {
                 account ? (
                     <AccountMenu account={account} />
                 ) : (
-                    <NavLink className="sign-in" to="/login">
-                        Sign In
+                    <NavLink
+                        to="/login"
+                        data-nav-item="login"
+                        aria-label="Sign In"
+                        title="Sign In"
+                    >
+                        <FontAwesomeIcon
+                            className="app-icon"
+                            icon={faUser as IconDefinition}
+                            fixedWidth
+                            aria-hidden="true"
+                        />
                     </NavLink>
                 )
             }
