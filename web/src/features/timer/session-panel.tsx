@@ -18,6 +18,7 @@ const SessionChart = lazy(() =>
 
 type SessionPanelProps = SolveActionsProps & {
     solves: Solve[]
+    historyStatus?: string
     onClear: () => void
 }
 
@@ -35,6 +36,7 @@ function formatSolveDate(value: string): string {
 
 export const SessionPanel = ({
     solves,
+    historyStatus,
     onClear,
     ...actions
 }: SessionPanelProps) => {
@@ -87,7 +89,11 @@ export const SessionPanel = ({
 
             {solves.length === 0 ? (
                 <div className="session-panel-empty">
-                    <p>your solves will appear here.</p>
+                    {historyStatus ? (
+                        <p role="status">{historyStatus}</p>
+                    ) : (
+                        <p>your solves will appear here.</p>
+                    )}
                 </div>
             ) : (
                 <>

@@ -10,8 +10,10 @@ starting point.
 
 ## Practice
 
-Guest solves stay in memory until you reload or sign in. Signed-in solves are
-saved to your account; clearing the timer session doesn’t delete them.
+The timer resumes your current session when you return in the same browser.
+Guests and each signed-in account have separate sessions; signing in doesn’t
+import guest solves. **Clear times** starts an empty session. For guests this
+removes the solves; for accounts the solves remain in saved history.
 
 ![Practice page with a scramble, timer, and solve history](docs/timer.png)
 
