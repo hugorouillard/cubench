@@ -24,7 +24,7 @@ const SessionOutlet = ({ accountId }: { accountId?: number }) => {
 }
 
 const AppRoot = () => {
-    const { account, sessionError, dismissSessionError } = useAuth()
+    const { account, checking, sessionError, dismissSessionError } = useAuth()
     return (
         <AppLayout
             accountNav={
@@ -53,10 +53,14 @@ const AppRoot = () => {
                     onDismiss={dismissSessionError}
                 />
             )}
-            <SessionOutlet
-                key={account?.id ?? "guest"}
-                accountId={account?.id}
-            />
+            {checking ? (
+                <p role="status">checking account...</p>
+            ) : (
+                <SessionOutlet
+                    key={account?.id ?? "guest"}
+                    accountId={account?.id}
+                />
+            )}
         </AppLayout>
     )
 }

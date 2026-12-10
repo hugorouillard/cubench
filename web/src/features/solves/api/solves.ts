@@ -2,9 +2,10 @@ import { queryOptions } from "@tanstack/react-query"
 import { request } from "../../../lib/api-client"
 import type { Penalty, Solve, SolveInput } from "../../../types"
 
-export const getSolvesQueryOptions = (accountId: number) =>
+export const getSolvesQueryOptions = (accountId: number | undefined) =>
     queryOptions({
         queryKey: ["account", accountId, "solves"],
+        enabled: accountId !== undefined,
         queryFn: ({ signal }) => request<Solve[]>("/api/solves", { signal }),
     })
 

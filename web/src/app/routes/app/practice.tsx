@@ -176,6 +176,7 @@ export const PracticeRoute = () => {
                 </section>
                 <SessionPanel
                     solves={session.solves}
+                    historyStatus={session.historyStatus}
                     disabled={session.pending || save.isPending}
                     onPenalty={session.onPenalty}
                     onDelete={session.onDelete}
