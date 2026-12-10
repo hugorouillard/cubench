@@ -2,9 +2,6 @@
 
 A web-based speedcubing timer inspired by [Monkeytype](https://monkeytype.com/).
 
-Open the page, start practicing, and see your progress over time.
-A clean interface, thoughtful defaults, and plenty to customize when you want to.
-
 csTimer is powerful, but getting the experience I wanted meant too much manual
 setup and management. Cubench is my attempt to build that experience into the
 starting point.
@@ -12,6 +9,9 @@ starting point.
 **[Try Cubench](https://cubench.hugorouillard.dev/)**
 
 ## Practice
+
+Guest solves stay in memory until you reload or sign in. Signed-in solves are
+saved to your account; clearing the timer session doesn’t delete them.
 
 ![Practice page with a scramble, timer, and solve history](docs/timer.png)
 
@@ -21,20 +21,25 @@ starting point.
 
 ## Development
 
-Built with React, TypeScript, FastAPI, and SQLite.
+From the repository root, with Node.js 24+, pnpm, Python 3.12+, uv, and just:
 
-With the [required tools](docs/development.md#requirements) installed:
-
-```bash
-git clone https://github.com/hugorouillard/cubench.git
-cd cubench
+```sh
 cp .env.example .env
 just install
 just dev
 ```
 
-See the [development guide](docs/development.md) for local accounts, tests,
-formatting, and dependency management.
+Development mode seeds `cubench_dev` / `dev-password` with sample solves.
+Sign in at `/login` to see a populated dashboard.
+
+Before the first `just check`, install the browser used by the tests:
+
+```sh
+pnpm --dir web exec playwright install --with-deps chromium
+just check
+```
+
+Run `just --list` for the other development commands.
 
 ## Local Docker Compose
 
