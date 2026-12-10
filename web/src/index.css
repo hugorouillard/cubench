@@ -21,6 +21,7 @@
     --line-color: #313244;
     --timer-icon-color: #f38ba8;
     --login-icon-color: #b4befe;
+    --account-icon-color: #89dceb;
     --about-icon-color: #f9e2af;
     --settings-icon-color: #a6e3a1;
     --content-max: 1536px;
@@ -47,6 +48,7 @@
     --ready-color: #87b26c;
     --warning-color: #d9b46d;
     --line-color: #292b25;
+    --account-icon-color: var(--main-color);
     --login-icon-color: var(--main-color);
     --about-icon-color: var(--main-color);
     --settings-icon-color: var(--main-color);
@@ -65,6 +67,7 @@
     --ready-color: #78c490;
     --warning-color: #e2b714;
     --line-color: #3c3e41;
+    --account-icon-color: var(--main-color);
     --login-icon-color: var(--main-color);
     --about-icon-color: var(--main-color);
     --settings-icon-color: var(--main-color);

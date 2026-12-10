@@ -1,7 +1,7 @@
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core"
 import { faArrowRightFromBracket } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faUser } from "free-solid-svg-icons-v5"
+import { faChartLine, faGlobeAmericas, faUser } from "free-solid-svg-icons-v5"
 import { useCallback, useEffect, useRef, useState } from "react"
 import "./account-menu.css"
 import { Link, useNavigate } from "react-router"
@@ -129,7 +129,7 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
                 title="Account"
             >
                 <FontAwesomeIcon
-                    className="app-icon account-icon--signed-in"
+                    className="app-icon"
                     icon={faUser as IconDefinition}
                     fixedWidth
                     aria-hidden="true"
@@ -150,25 +150,37 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
                     aria-label="Account actions"
                 >
                     <div className="account-menu-content">
-                        <Link
-                            className="account-menu-link"
-                            to="/account"
-                            onClick={dismissMenu}
-                        >
-                            account
+                        <Link to="/account" onClick={dismissMenu}>
+                            <FontAwesomeIcon
+                                icon={faChartLine as IconDefinition}
+                                fixedWidth
+                                aria-hidden="true"
+                            />
+                            User stats
                         </Link>
+                        <button
+                            type="button"
+                            aria-disabled="true"
+                            title="Public profile (coming soon)"
+                        >
+                            <FontAwesomeIcon
+                                icon={faGlobeAmericas as IconDefinition}
+                                fixedWidth
+                                aria-hidden="true"
+                            />
+                            Public profile
+                        </button>
                         <button
                             type="button"
                             disabled={pending === "logout"}
                             onClick={() => void signOut()}
                         >
                             <FontAwesomeIcon
-                                className="app-icon"
                                 icon={faArrowRightFromBracket}
                                 fixedWidth
                                 aria-hidden="true"
                             />
-                            sign out
+                            Sign out
                         </button>
                     </div>
                 </div>

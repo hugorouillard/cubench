@@ -47,8 +47,8 @@
     margin-left: 1rem;
 }
 
-.main-nav button,
-.main-nav a {
+.main-nav > button,
+.main-nav > a {
     width: 2.25rem;
     height: 2.25rem;
     display: inline-grid;
@@ -68,7 +68,7 @@
     margin-inline-start: auto;
 }
 
-.main-nav .app-icon {
+.main-nav > :is(a, button) .app-icon {
     font-size: 1.05rem;
 }
 
