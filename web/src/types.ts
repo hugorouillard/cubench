@@ -1,40 +1,32 @@
-export type Penalty = "none" | "plus2" | "dnf";
+export type Penalty = "none" | "plus2" | "dnf"
 
 export type Solve = {
-    id: string;
-    duration_ms: number;
-    penalty: Penalty;
-    scramble: string;
-    recorded_at: string;
-    created_at: string;
-};
+    id: string
+    duration_ms: number
+    penalty: Penalty
+    scramble: string
+    recorded_at: string
+    created_at: string
+}
 
-export type SolveInput = Omit<Solve, "created_at">;
+export type SolveInput = Omit<Solve, "created_at">
 
-export type UserProfile = {
-    id: number;
-    display_name: string;
-    bio: string;
-    created_at: string;
-};
+export type AccountDetails = {
+    id: number
+    display_name: string
+    bio: string
+    created_at: string
+}
 
-export type Account = UserProfile & {
-    username: string;
-};
+export type Account = AccountDetails & {
+    username: string
+}
 
 export type RegistrationInput = {
-    username: string;
-    password: string;
-    invite_code: string;
-};
+    username: string
+    password: string
+}
 
-export type LoginInput = Pick<RegistrationInput, "username" | "password">;
+export type LoginInput = RegistrationInput
 
-export type UserProfileInput = Pick<UserProfile, "display_name" | "bio">;
-
-export type ExportData = {
-    version: number;
-    exported_at: string;
-    profile: UserProfile;
-    solves: Solve[];
-};
+export type AccountInput = Pick<AccountDetails, "display_name" | "bio">

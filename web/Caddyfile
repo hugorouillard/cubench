@@ -1,0 +1,21 @@
+:80 {
+	log
+	root * /srv
+
+	handle /healthz {
+		respond "ok\n" 200
+	}
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle /assets/* {
+		file_server
+	}
+
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}

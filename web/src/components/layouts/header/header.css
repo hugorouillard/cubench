@@ -1,0 +1,100 @@
+.site-header {
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    min-height: 2.25rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+.brand-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    color: var(--main-color);
+}
+
+.brand-mark svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.brand-copy {
+    white-space: nowrap;
+    font-family: "Lexend Deca", sans-serif;
+    font-size: 1.85rem;
+    font-weight: 400;
+    letter-spacing: -0.07em;
+    line-height: 1;
+}
+
+.main-nav {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    margin-left: 1rem;
+}
+
+.main-nav button,
+.main-nav a {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: inline-grid;
+    place-items: center;
+    border: 0;
+    color: var(--timer-icon-color);
+    background: transparent;
+    cursor: pointer;
+    transition:
+        color 125ms ease,
+        background 125ms ease,
+        opacity 125ms ease;
+}
+
+.main-nav .sign-in {
+    margin-inline-start: auto;
+    width: auto;
+    font-size: 0.8rem;
+}
+
+.main-nav .app-icon {
+    font-size: 1.05rem;
+}
+
+.main-nav button[data-nav-item="about"] {
+    --nav-item-color: var(--about-icon-color);
+}
+
+.main-nav button[data-nav-item="options"] {
+    --nav-item-color: var(--settings-icon-color);
+}
+
+.main-nav button[data-nav-item] {
+    color: var(--nav-item-color);
+}
+
+.main-nav button[data-nav-item]:hover {
+    color: color-mix(in srgb, var(--nav-item-color) 75%, white);
+}
+
+@media (max-width: 720px) {
+    .app:not(:has(.practice-view[data-focused])) .brand-copy {
+        display: none;
+    }
+
+    .main-nav {
+        margin-left: 0.65rem;
+    }
+}

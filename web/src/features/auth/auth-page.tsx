@@ -1,0 +1,113 @@
+import {
+    faArrowRightToBracket,
+    faUserPlus,
+} from "@fortawesome/free-solid-svg-icons"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import { type FormEvent, useState } from "react"
+import { useAuth } from "./use-auth"
+import "./auth-page.css"
+
+type AuthFormProps = {
+    mode: "login" | "register"
+    onSuccess?: () => void
+}
+
+function errorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : "Something went wrong"
+}
+
+const AuthForm = ({ mode, onSuccess }: AuthFormProps) => {
+    const { login, register, checking, pending } = useAuth()
+    const busy = checking || pending !== null
+    const submitting = pending === mode
+    const [username, setUsername] = useState("")
+    const [password, setPassword] = useState("")
+    const [error, setError] = useState("")
+    const isRegister = mode === "register"
+    const action = isRegister ? "create account" : "sign in"
+
+    async function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+        if (busy) return
+        setError("")
+        try {
+            if (isRegister) await register({ username, password })
+            else await login({ username, password })
+            onSuccess?.()
+        } catch (authError) {
+            setError(errorMessage(authError))
+        }
+    }
+
+    return (
+        <section className="auth-column" aria-labelledby={`auth-${mode}-title`}>
+            <h2 id={`auth-${mode}-title`}>
+                <FontAwesomeIcon
+                    className="app-icon"
+                    icon={isRegister ? faUserPlus : faArrowRightToBracket}
+                    fixedWidth
+                    aria-hidden="true"
+                />
+                {action}
+            </h2>
+            <form
+                className="auth-form"
+                onSubmit={(event) => void submit(event)}
+            >
+                <label>
+                    <input
+                        required
+                        minLength={isRegister ? 3 : 1}
+                        maxLength={32}
+                        pattern={isRegister ? "[\\-A-Za-z0-9_]+" : undefined}
+                        autoComplete="username"
+                        aria-label="username"
+                        placeholder="username"
+                        disabled={busy}
+                        value={username}
+                        onChange={(event) => setUsername(event.target.value)}
+                    />
+                </label>
+                <label>
+                    <input
+                        required
+                        minLength={isRegister ? 8 : 1}
+                        maxLength={128}
+                        type="password"
+                        autoComplete={
+                            isRegister ? "new-password" : "current-password"
+                        }
+                        aria-label="password"
+                        placeholder="password"
+                        disabled={busy}
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                    />
+                </label>
+                {error && (
+                    <p className="auth-error" role="alert">
+                        {error}
+                    </p>
+                )}
+                <button className="auth-submit" type="submit" disabled={busy}>
+                    {submitting
+                        ? isRegister
+                            ? "creating account..."
+                            : "signing in..."
+                        : action}
+                </button>
+            </form>
+        </section>
+    )
+}
+
+export const AuthPage = ({ onSuccess }: { onSuccess?: () => void }) => {
+    return (
+        <main className="auth-page page-width">
+            <div className="auth-columns">
+                <AuthForm mode="register" onSuccess={onSuccess} />
+                <AuthForm mode="login" onSuccess={onSuccess} />
+            </div>
+        </main>
+    )
+}

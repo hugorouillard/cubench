@@ -1,0 +1,71 @@
+name: Publish container release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      CUBENCH_VERSION: sha-${{ github.sha }}
+      COMPOSE_PROJECT_NAME: cubench-release-check
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Select this repository's GHCR namespace
+        run: echo "CUBENCH_IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - name: Build release images
+        run: docker compose build --pull
+      - name: Exercise the actual release images over local HTTP
+        run: |
+          docker compose -f compose.yaml -f compose.local.yaml up -d --wait --wait-timeout 90
+          python3 ops/smoke.py
+      - name: Log in to GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Publish images and create a digest-pinned deployment bundle
+        run: |
+          docker compose push
+          COMPOSE_PROJECT_NAME=cubench docker compose config --format json --resolve-image-digests > /tmp/resolved-compose.json
+          mkdir release
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          config = json.loads(Path('/tmp/resolved-compose.json').read_text())
+          for service in config['services'].values():
+              service.pop('build', None)
+              if '@sha256:' not in service['image']:
+                  raise RuntimeError('Deployment images must be pinned by digest')
+          Path('release/compose.yaml').write_text(json.dumps(config, indent=2) + '\n')
+          Path('release/REVISION').write_text(os.environ['GITHUB_SHA'] + '\n')
+          PY
+          cp ops/restore.py release/restore.py
+          docker compose -f release/compose.yaml config --quiet
+      - name: Save the matching deployment files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cubench-${{ github.sha }}
+          path: release/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Clean up the disposable test stack
+        if: always()
+        run: docker compose -f compose.yaml -f compose.local.yaml down --volumes
