@@ -1,14 +1,14 @@
 import { faCrown, faTrashCan } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useMemo, useState } from "react"
-import { newestSolvesFirst, personalBestIds } from "../solves/stats"
-import { formatTime } from "../solves/time"
-import type { Penalty, Solve } from "../types"
+import { newestSolvesFirst, personalBestIds } from "../../lib/solves/stats"
+import { formatTime } from "../../lib/solves/time"
+import type { Penalty, Solve } from "../../types"
 import { formatAccountDate } from "./format"
 
 const PAGE_SIZE = 10
 
-export function RecentSolves({
+export const RecentSolves = ({
     solves,
     onPenalty,
     onDelete,
@@ -16,7 +16,7 @@ export function RecentSolves({
     solves: Solve[]
     onPenalty?: (solve: Solve, penalty: Penalty) => Promise<void>
     onDelete?: (solve: Solve) => Promise<void>
-}) {
+}) => {
     const [limit, setLimit] = useState(PAGE_SIZE)
     const [pendingIds, setPendingIds] = useState<string[]>([])
     const recent = useMemo(() => newestSolvesFirst(solves), [solves])

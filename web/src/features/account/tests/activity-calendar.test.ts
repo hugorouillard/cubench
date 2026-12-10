@@ -3,7 +3,7 @@ import {
     activityLevel,
     activityThresholds,
     buildActivityCalendar,
-} from "../activityCalendar"
+} from "../activity-calendar"
 
 describe("activity calendar layout", () => {
     it("includes both rolling boundaries and hides padding and future days", () => {

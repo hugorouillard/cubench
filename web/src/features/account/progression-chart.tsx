@@ -8,10 +8,10 @@ import {
     getChartColors,
     getLineChartOptions,
     getTooltipOptions,
-} from "../Charts"
-import { chronologicalSolves, completedDuration } from "../solves/stats"
-import { formatTime } from "../solves/time"
-import type { Solve } from "../types"
+} from "../../lib/charts"
+import { chronologicalSolves, completedDuration } from "../../lib/solves/stats"
+import { formatTime } from "../../lib/solves/time"
+import type { Solve } from "../../types"
 import { formatAccountDate } from "./format"
 
 const AVERAGE_SERIES = [
@@ -40,13 +40,13 @@ function blendHex(
     return `#${channels.join("")}`
 }
 
-export function AccountProgression({
+export const AccountProgression = ({
     solves,
     theme,
 }: {
     solves: Solve[]
     theme: string
-}) {
+}) => {
     const [visible, setVisible] = useState<Record<Series, boolean>>({
         pb: true,
         ao5: true,

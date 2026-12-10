@@ -1,5 +1,5 @@
-import { localDate, localDateKey, localDaySerial } from "../dates/localCalendar"
-import type { Solve } from "../types"
+import type { Solve } from "../../types"
+import { localDate, localDateKey, localDaySerial } from "./local-calendar"
 
 export type SolveCountByDay = ReadonlyMap<string, number>
 export type ActivitySummary = {

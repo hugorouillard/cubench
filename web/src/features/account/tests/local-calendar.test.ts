@@ -5,7 +5,7 @@ import {
     localDateKey,
     localDaySerial,
     previousYearDate,
-} from "../localCalendar"
+} from "../local-calendar"
 
 describe("local calendar dates", () => {
     it("round-trips local dates without treating date keys as UTC", () => {

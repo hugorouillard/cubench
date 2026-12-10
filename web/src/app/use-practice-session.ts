@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useOutletContext } from "react-router"
 import * as api from "../features/solves/api/solves"
-import { togglePenalty } from "../solves/time"
+import { togglePenalty } from "../lib/solves/time"
 import type { Penalty, Solve, SolveInput } from "../types"
 
 // The current session lasts across routes, not across identities or reloads.

@@ -3,9 +3,9 @@ import { faPen } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faUserCircle } from "free-solid-svg-icons-v5"
 import { useEffect, useRef } from "react"
-import type { ActivitySummary } from "../solves/activity"
-import type { LifetimeSolveSummary } from "../solves/stats"
-import type { AccountDetails } from "../types"
+import type { LifetimeSolveSummary } from "../../lib/solves/stats"
+import type { AccountDetails } from "../../types"
+import type { ActivitySummary } from "./activity"
 import { formatAccountDate, formatSolvingTime } from "./format"
 
 type AccountSummaryProps = {
@@ -14,7 +14,7 @@ type AccountSummaryProps = {
     onEdit?: () => void
 }
 
-function FittedName({ name }: { name: string }) {
+const FittedName = ({ name }: { name: string }) => {
     const nameRef = useRef<HTMLHeadingElement>(null)
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: Refit when the rendered name changes, even if the container size is unchanged.
@@ -52,11 +52,11 @@ function FittedName({ name }: { name: string }) {
     )
 }
 
-export function AccountSummary({
+export const AccountSummary = ({
     account,
     lifetime,
     onEdit,
-}: AccountSummaryProps) {
+}: AccountSummaryProps) => {
     return (
         <section
             className={`account-summary${account.bio ? " has-bio" : ""}`}

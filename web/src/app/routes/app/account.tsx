@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query"
 import { Navigate, redirect } from "react-router"
 import { AccountDetails } from "../../../features/account/account-details"
 import { getAccountQueryOptions } from "../../../features/account/api/get-account"
-import { useAuth } from "../../../features/auth/useAuth"
+import { useAuth } from "../../../features/auth/use-auth"
 import { ApiError } from "../../../lib/api-client"
 
 export async function loader(queryClient: QueryClient) {
@@ -22,7 +22,7 @@ export async function loader(queryClient: QueryClient) {
     }
 }
 
-export function AccountRoute() {
+export const AccountRoute = () => {
     const { account, checking } = useAuth()
 
     if (checking) return <p role="status">checking account...</p>

@@ -1,6 +1,6 @@
 import { faTrashCan } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { formatTime } from "../../solves/time"
+import { formatTime } from "../../lib/solves/time"
 import type { Penalty, Solve } from "../../types"
 
 export type SolveActionsProps = {

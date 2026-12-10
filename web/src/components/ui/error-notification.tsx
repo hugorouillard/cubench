@@ -1,16 +1,16 @@
 import { faCircleExclamation, faXmark } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import "./ErrorNotification.css"
+import "./error-notification.css"
 
 type ErrorNotificationProps = {
     message: string
     onDismiss: () => void
 }
 
-export function ErrorNotification({
+export const ErrorNotification = ({
     message,
     onDismiss,
-}: ErrorNotificationProps) {
+}: ErrorNotificationProps) => {
     return (
         <aside className="notification" role="alert">
             <div className="notification-copy">

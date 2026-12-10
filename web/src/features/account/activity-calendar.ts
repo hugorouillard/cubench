@@ -1,10 +1,10 @@
+import type { SolveCountByDay } from "./activity"
 import {
     addCalendarDays,
     localDate,
     localDateKey,
     previousYearDate,
-} from "../dates/localCalendar"
-import type { SolveCountByDay } from "../solves/activity"
+} from "./local-calendar"
 
 export type ActivityRange = { kind: "rolling" } | { kind: "year"; year: number }
 export type ActivityDay = {

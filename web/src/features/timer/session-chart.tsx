@@ -5,10 +5,10 @@ import {
     getChartColors,
     getLineChartOptions,
     getTooltipOptions,
-} from "../Charts"
-import { buildSessionHistory } from "../solves/stats"
-import { formatTime } from "../solves/time"
-import type { Solve } from "../types"
+} from "../../lib/charts"
+import { buildSessionHistory } from "../../lib/solves/stats"
+import { formatTime } from "../../lib/solves/time"
+import type { Solve } from "../../types"
 
 type SessionChartProps = {
     solves: Solve[]

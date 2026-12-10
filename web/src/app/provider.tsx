@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useState } from "react"
-import { AuthProvider } from "../features/auth/AuthProvider"
+import { AuthProvider } from "../features/auth/auth-provider"
 
 type AppProviderProps = {
     children: React.ReactNode

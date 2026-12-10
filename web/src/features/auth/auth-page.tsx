@@ -4,8 +4,8 @@ import {
 } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { type FormEvent, useState } from "react"
-import { useAuth } from "./useAuth"
-import "./AuthPage.css"
+import { useAuth } from "./use-auth"
+import "./auth-page.css"
 
 type AuthFormProps = {
     mode: "login" | "register"
@@ -16,7 +16,7 @@ function errorMessage(error: unknown): string {
     return error instanceof Error ? error.message : "Something went wrong"
 }
 
-function AuthForm({ mode, onSuccess }: AuthFormProps) {
+const AuthForm = ({ mode, onSuccess }: AuthFormProps) => {
     const { login, register, checking, pending } = useAuth()
     const busy = checking || pending !== null
     const submitting = pending === mode

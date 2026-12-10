@@ -6,22 +6,22 @@ import {
     useRef,
     useState,
 } from "react"
-import { localDate } from "../dates/localCalendar"
-import type { ActivitySummary, SolveCountByDay } from "../solves/activity"
+import type { ActivitySummary, SolveCountByDay } from "./activity"
 import {
     type ActivityRange,
     activityLevel,
     activityThresholds,
     buildActivityCalendar,
-} from "./activityCalendar"
+} from "./activity-calendar"
 import { formatAccountDate } from "./format"
-import "./DailyActivityChart.css"
+import { localDate } from "./local-calendar"
+import "./daily-activity-chart.css"
 
 function solveCount(count: number): string {
     return `${count} ${count === 1 ? "solve" : "solves"}`
 }
 
-export function DailyActivityChart({
+export const DailyActivityChart = ({
     activity,
     firstYear,
     today,
@@ -31,7 +31,7 @@ export function DailyActivityChart({
     firstYear: number
     today: string
     summary: ActivitySummary
-}) {
+}) => {
     const titleId = useId()
     const [range, setRange] = useState<ActivityRange>({ kind: "rolling" })
     const scrollRef = useRef<HTMLDivElement>(null)

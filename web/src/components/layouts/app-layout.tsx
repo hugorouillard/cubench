@@ -3,10 +3,16 @@ import { Footer } from "./footer"
 import { Header } from "./header/header"
 import "./app.css"
 
-export function AppLayout({ children }: { children: ReactNode }) {
+export const AppLayout = ({
+    children,
+    accountNav,
+}: {
+    children: ReactNode
+    accountNav: ReactNode
+}) => {
     return (
         <div className="app">
-            <Header />
+            <Header>{accountNav}</Header>
             {children}
             <Footer />
         </div>

@@ -1,5 +1,5 @@
-import type { DatedSolveRecord } from "../solves/stats"
-import { formatTime } from "../solves/time"
+import type { DatedSolveRecord } from "../../lib/solves/stats"
+import { formatTime } from "../../lib/solves/time"
 import { formatAccountDate } from "./format"
 
 type Best = {
@@ -9,7 +9,7 @@ type Best = {
     context?: string
 }
 
-export function PersonalBests({
+export const PersonalBests = ({
     single,
     ao5,
     ao12,
@@ -19,7 +19,7 @@ export function PersonalBests({
     ao5: DatedSolveRecord | null
     ao12: DatedSolveRecord | null
     ao50: number | null
-}) {
+}) => {
     const bests: Best[] = [
         {
             label: "single",

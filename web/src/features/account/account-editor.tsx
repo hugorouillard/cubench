@@ -1,14 +1,14 @@
 import { faXmark } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { type FormEvent, useEffect, useRef, useState } from "react"
-import { updateAccount } from "../features/account/api/update-account"
-import type { AccountDetails, AccountInput } from "../types"
+import type { AccountDetails, AccountInput } from "../../types"
+import { updateAccount } from "./api/update-account"
 
 function fields(account: AccountDetails): AccountInput {
     return { display_name: account.display_name, bio: account.bio }
 }
 
-export function AccountEditor({
+export const AccountEditor = ({
     open,
     account,
     onClose,
@@ -20,7 +20,7 @@ export function AccountEditor({
     onClose: () => void
     onSaved: (account: AccountDetails) => void
     onError: (message: string) => void
-}) {
+}) => {
     const dialogRef = useRef<HTMLDialogElement>(null)
     const [draft, setDraft] = useState<AccountInput>(() => fields(account))
     const [saving, setSaving] = useState(false)

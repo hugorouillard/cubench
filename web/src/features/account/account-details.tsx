@@ -1,6 +1,6 @@
 import { useAccount } from "./api/get-account"
 
-export function AccountDetails() {
+export const AccountDetails = () => {
     const accountQuery = useAccount()
 
     if (accountQuery.isPending) return <p role="status">loading account...</p>

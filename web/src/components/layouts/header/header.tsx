@@ -4,11 +4,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faCog, faInfo } from "free-solid-svg-icons-v5"
 import { Link, NavLink } from "react-router"
 import "./header.css"
-import { useAuth } from "../../../features/auth/useAuth"
-import { AccountMenu } from "./account-menu"
+import type { ReactNode } from "react"
 
-export const Header = () => {
-    const { account } = useAuth()
+export const Header = ({ children }: { children: ReactNode }) => {
     return (
         <header className="site-header page-width">
             <div className="site-header-main">
@@ -67,11 +65,7 @@ export const Header = () => {
                             aria-hidden="true"
                         />
                     </button>
-                    {account ? (
-                        <AccountMenu account={account}></AccountMenu>
-                    ) : (
-                        <NavLink to="/login">Sign In</NavLink>
-                    )}
+                    {children}
                 </nav>
             </div>
         </header>

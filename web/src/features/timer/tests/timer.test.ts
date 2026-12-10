@@ -3,7 +3,7 @@ import {
     effectiveDuration,
     formatTime,
     togglePenalty,
-} from "../../../solves/time"
+} from "../../../lib/solves/time"
 import { formatInspectionTime, inspectionPenalty } from "../timer"
 
 describe("formatTime", () => {

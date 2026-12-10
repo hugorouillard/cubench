@@ -7,7 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useEffect, useRef } from "react"
-import "./PracticeSettings.css"
+import "./practice-settings.css"
 
 type PracticeSettingsProps = {
     open: boolean
@@ -19,7 +19,7 @@ type PracticeSettingsProps = {
     onInspectionChange: (enabled: boolean) => void
 }
 
-export function PracticeSettings({
+export const PracticeSettings = ({
     open,
     disabled,
     hideTimer,
@@ -27,7 +27,7 @@ export function PracticeSettings({
     onOpenChange,
     onHideTimerChange,
     onInspectionChange,
-}: PracticeSettingsProps) {
+}: PracticeSettingsProps) => {
     const dialogRef = useRef<HTMLDialogElement>(null)
 
     useEffect(() => {

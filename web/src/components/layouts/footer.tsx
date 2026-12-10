@@ -10,14 +10,12 @@ import {
     faPalette,
     faShieldAlt,
 } from "free-solid-svg-icons-v5"
-import { THEME_OPTIONS, type Theme } from "../../app/theme"
+import { DEFAULT_THEME, THEME_OPTIONS } from "../../lib/theme"
 import "./footer.css"
 
 declare const __CUBENCH_VERSION__: string
 
-export function Footer() {
-    const theme: Theme = "catppuccin-mocha"
-
+export const Footer = () => {
     return (
         <footer className="site-footer site-footer--timer page-width focus-chrome">
             <nav className="footer-links" aria-label="Footer">
@@ -108,7 +106,7 @@ export function Footer() {
                         aria-hidden="true"
                     />
                     <span className="sr-only">Theme</span>
-                    <select value={theme}>
+                    <select defaultValue={DEFAULT_THEME} disabled>
                         {THEME_OPTIONS.map((option) => (
                             <option key={option.id} value={option.id}>
                                 {option.label}

@@ -2,10 +2,10 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import type { Solve } from "../../types"
-import { SessionPanel } from "../SessionPanel"
+import type { Solve } from "../../../types"
+import { SessionPanel } from "../session-panel"
 
-vi.mock("../SessionChart", () => ({
+vi.mock("../session-chart", () => ({
     SessionChart: () => <div data-testid="session-chart" />,
 }))
 

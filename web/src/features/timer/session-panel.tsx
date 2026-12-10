@@ -4,14 +4,14 @@ import { lazy, Suspense, useState } from "react"
 import {
     SolveActions,
     type SolveActionsProps,
-} from "../components/solves/solve-actions"
-import { buildSessionHistory, completedDuration } from "../solves/stats"
-import { formatTime } from "../solves/time"
-import type { Solve } from "../types"
-import "./SessionPanel.css"
+} from "../../components/solves/solve-actions"
+import { buildSessionHistory, completedDuration } from "../../lib/solves/stats"
+import { formatTime } from "../../lib/solves/time"
+import type { Solve } from "../../types"
+import "./session-panel.css"
 
 const SessionChart = lazy(() =>
-    import("./SessionChart").then((module) => ({
+    import("./session-chart").then((module) => ({
         default: module.SessionChart,
     })),
 )

@@ -7,9 +7,9 @@ import {
     within,
 } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { countSolvesByDay, summarizeActivity } from "../../solves/activity"
-import type { Solve } from "../../types"
-import { DailyActivityChart } from "../DailyActivityChart"
+import type { Solve } from "../../../types"
+import { countSolvesByDay, summarizeActivity } from "../activity"
+import { DailyActivityChart } from "../daily-activity-chart"
 
 function attempt(
     id: string,

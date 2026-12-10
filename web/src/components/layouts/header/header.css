@@ -52,6 +52,8 @@
 }
 
 .main-nav {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 0.1rem;
@@ -72,6 +74,12 @@
         color 125ms ease,
         background 125ms ease,
         opacity 125ms ease;
+}
+
+.main-nav .sign-in {
+    margin-inline-start: auto;
+    width: auto;
+    font-size: 0.8rem;
 }
 
 .main-nav .app-icon {

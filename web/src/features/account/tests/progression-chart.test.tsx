@@ -9,8 +9,8 @@ import {
 } from "@testing-library/react"
 import type { ChartData, ChartOptions } from "chart.js"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import type { Solve } from "../../types"
-import { AccountProgression } from "../ProgressionChart"
+import type { Solve } from "../../../types"
+import { AccountProgression } from "../progression-chart"
 
 const lineChart = vi.hoisted(() => vi.fn())
 vi.mock("react-chartjs-2", () => ({

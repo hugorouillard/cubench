@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import type { Solve } from "../../types"
+import type { Solve } from "../../../types"
 import { countSolvesByDay, summarizeActivity } from "../activity"
 
 function makeSolve(id: string, date: Date): Solve {

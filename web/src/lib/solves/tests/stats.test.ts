@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import type { Penalty, Solve } from "../../types"
+import type { Penalty, Solve } from "../../../types"
 import {
     buildSessionHistory,
     lifetimeSolveSummary,

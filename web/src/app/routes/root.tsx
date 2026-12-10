@@ -1,7 +1,8 @@
-import { Outlet } from "react-router"
+import { NavLink, Outlet } from "react-router"
 import { AppLayout } from "../../components/layouts/app-layout"
-import { useAuth } from "../../features/auth/useAuth"
-import { ErrorNotification } from "../ErrorNotification"
+import { ErrorNotification } from "../../components/ui/error-notification"
+import { AccountMenu } from "../../features/auth/account-menu"
+import { useAuth } from "../../features/auth/use-auth"
 import { useSessionState } from "../use-practice-session"
 
 const SessionOutlet = ({ accountId }: { accountId?: number }) => {
@@ -22,7 +23,17 @@ const SessionOutlet = ({ accountId }: { accountId?: number }) => {
 const AppRoot = () => {
     const { account, sessionError, dismissSessionError } = useAuth()
     return (
-        <AppLayout>
+        <AppLayout
+            accountNav={
+                account ? (
+                    <AccountMenu account={account} />
+                ) : (
+                    <NavLink className="sign-in" to="/login">
+                        Sign In
+                    </NavLink>
+                )
+            }
+        >
             {sessionError && (
                 <ErrorNotification
                     message={sessionError}

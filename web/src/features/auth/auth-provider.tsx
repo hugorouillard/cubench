@@ -14,9 +14,9 @@ import {
     AuthContext,
     type AuthContextValue,
     type AuthOperation,
-} from "./useAuth"
+} from "./use-auth"
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [account, setAccount] = useState<Account | null>(null)
     const [checking, setChecking] = useState(true)
     const [pending, setPending] = useState<AuthOperation | null>(null)
