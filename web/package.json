@@ -13,7 +13,7 @@
         "test:unit": "pnpm run test:unit:default && pnpm run test:unit:timezones",
         "test:unit:default": "vitest run",
         "test:unit:timezones": "TZ=America/New_York vitest run src/features/account/tests/activity src/features/account/tests/local-calendar && TZ=Pacific/Auckland vitest run src/features/account/tests/activity src/features/account/tests/local-calendar",
-        "test:e2e": "playwright test --pass-with-no-tests",
+        "test:e2e": "playwright test",
         "check": "pnpm run lint && pnpm test && pnpm run build",
         "preview": "vite preview"
     },
