@@ -17,7 +17,7 @@ starting point.
 
 ## Track Progress
 
-![Account page with personal bests, practice activity, and progression over time](docs/account-preview.png)
+![Account page with personal bests, practice activity, and progression over time](docs/account.png)
 
 ## Development
 

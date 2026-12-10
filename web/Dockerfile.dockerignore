@@ -11,8 +11,4 @@
 !web/public/
 !web/public/**
 !web/Caddyfile
-!api/
-!api/src/
-!api/src/cubench_api/
-!api/src/cubench_api/preview_history.json
 **/.env*

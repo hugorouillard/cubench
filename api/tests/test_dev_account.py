@@ -20,7 +20,7 @@ def development_db(tmp_path, monkeypatch):
     return path
 
 
-def test_startup_seeds_preview_history(tmp_path, monkeypatch) -> None:
+def test_startup_seeds_dev_history(tmp_path, monkeypatch) -> None:
     development_db(tmp_path, monkeypatch)
     history = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
 
@@ -76,7 +76,7 @@ def test_restart_preserves_edits_and_does_not_duplicate_history(tmp_path, monkey
         assert restarted_solves[0]["penalty"] == "dnf"
 
 
-def test_seed_uses_preview_day_boundaries(tmp_path) -> None:
+def test_seed_uses_local_day_boundaries(tmp_path) -> None:
     path = tmp_path / "test.db"
     initialize_database(path)
     seed_dev_account(path, datetime(2026, 9, 24, 0, 0, 1, tzinfo=UTC))

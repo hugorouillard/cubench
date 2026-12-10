@@ -43,8 +43,6 @@ and solve. It checks the API through Caddy, not timer UI persistence.
 - `CUBENCH_VERSION` optionally labels local images and the frontend build (default
   `local`). Dependencies are installed from committed lockfiles in build stages;
   API runtime runs as UID 10001. Neither image includes local databases or `.env`.
-  The web build's allowlisted repository-root context includes the shared
-  `api/src/cubench_api/preview_history.json` fixture required by frontend imports.
 
 The API ignores forwarded headers; cookie security comes from explicit runtime
 configuration. Future host Caddy should terminate HTTPS and proxy the entire site
@@ -74,8 +72,7 @@ data import and backup/restore rehearsal remain separate work before cutover.
 `web/src/app/routes/root.tsx` always uses `guestSolveStore`, so timer results are
 in-memory even after login and disappear on reload. The backend solve endpoints
 work, but are disconnected from the current timer. `/account` renders basic
-account details rather than the older statistics page; the preview button has no
-handler. Containerization does not reconnect these unfinished features.
+account details rather than the older statistics page. Containerization does not reconnect these unfinished features.
 
 ## Ownership and deployment
 

@@ -102,19 +102,11 @@ function AuthForm({ mode, onSuccess }: AuthFormProps) {
 }
 
 export const AuthPage = ({ onSuccess }: { onSuccess?: () => void }) => {
-    const { checking, pending } = useAuth()
-    const busy = checking || pending !== null
-
     return (
         <main className="auth-page page-width">
             <div className="auth-columns">
                 <AuthForm mode="register" onSuccess={onSuccess} />
                 <AuthForm mode="login" onSuccess={onSuccess} />
-            </div>
-            <div className="auth-footer">
-                <button type="button" disabled={busy}>
-                    preview account features
-                </button>
             </div>
         </main>
     )

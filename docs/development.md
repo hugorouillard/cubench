@@ -25,7 +25,7 @@ just dev
 Create an account at `/login` with a username and password.
 
 For testing with a real account, development mode automatically creates one
-with the **same sample solve history as the preview**. Run the app and sign in
+with sample solve history. Run the app and sign in
 at `/login` with username `cubench_dev` and password `dev-password`.
 
 ## Useful commands
