@@ -23,7 +23,6 @@ const RegisterForm = () => {
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
-        const username = String(data.get("username")).trim()
         const email = String(data.get("email")).trim()
         const password = String(data.get("password"))
         if (
@@ -39,7 +38,7 @@ const RegisterForm = () => {
         }
         setError("")
         try {
-            await register(username, email, password)
+            await register(email, password)
         } catch (issue) {
             setError(authError(issue))
         }
@@ -56,14 +55,6 @@ const RegisterForm = () => {
                 create account
             </h2>
             <form className="auth-form" onSubmit={submit}>
-                <input
-                    {...usernameInput}
-                    required
-                    autoComplete="username"
-                    aria-label="username"
-                    placeholder="username"
-                    disabled={pending !== null}
-                />
                 <input
                     required
                     name="email"
@@ -262,22 +253,11 @@ const LoginForm = () => {
 }
 
 const FinishSignup = () => {
-    const {
-        session,
-        signup,
-        pending,
-        createProfile,
-        checkVerification,
-        resendVerification,
-        logout,
-    } = useAuth()
+    const { pending, createProfile, logout } = useAuth()
     const [error, setError] = useState("")
-    const [notice, setNotice] = useState("")
-    const verifying = session.phase === "verify"
 
     async function act(work: () => Promise<void>) {
         setError("")
-        setNotice("")
         try {
             await work()
         } catch (issue) {
@@ -296,83 +276,27 @@ const FinishSignup = () => {
             className="auth-column auth-finish"
             aria-labelledby="auth-finish-title"
         >
-            <h2 id="auth-finish-title">
-                {verifying ? "verify your email" : "choose a username"}
-            </h2>
-            {verifying ? (
-                <div className="auth-form">
-                    <p className="auth-message">
-                        {signup?.verificationSent === false ? (
-                            "We couldn’t send the verification email. Use the button below to try again."
-                        ) : (
-                            <>
-                                Open the verification link sent to{" "}
-                                <strong>{session.email}</strong>, then come back
-                                here.
-                            </>
-                        )}
-                    </p>
-                    <button
-                        className="auth-submit"
-                        type="button"
-                        disabled={pending !== null}
-                        onClick={() =>
-                            void act(async () => {
-                                if (!(await checkVerification()))
-                                    setError(
-                                        "Your email isn’t verified yet. Open the link in your inbox first.",
-                                    )
-                            })
-                        }
-                    >
-                        I’ve verified my email
-                    </button>
-                    <button
-                        className="auth-secondary"
-                        type="button"
-                        disabled={pending !== null}
-                        onClick={() =>
-                            void act(async () => {
-                                await resendVerification()
-                                setNotice("Verification email sent.")
-                            })
-                        }
-                    >
-                        resend verification email
-                    </button>
-                </div>
-            ) : (
-                <form className="auth-form" onSubmit={submit}>
-                    <p className="auth-message">
-                        Your username is your Cubench handle, not what you sign
-                        in with.
-                    </p>
-                    <input
-                        {...usernameInput}
-                        required
-                        defaultValue={signup?.username}
-                        autoComplete="username"
-                        aria-label="username"
-                        placeholder="username"
-                        disabled={pending !== null}
-                    />
-                    <button
-                        className="auth-submit"
-                        type="submit"
-                        disabled={pending !== null}
-                    >
-                        finish setup
-                    </button>
-                </form>
-            )}
+            <h2 id="auth-finish-title">choose a username</h2>
+            <form className="auth-form" onSubmit={submit}>
+                <input
+                    {...usernameInput}
+                    required
+                    autoComplete="username"
+                    aria-label="username"
+                    placeholder="username"
+                    disabled={pending !== null}
+                />
+                <button
+                    className="auth-submit"
+                    type="submit"
+                    disabled={pending !== null}
+                >
+                    finish setup
+                </button>
+            </form>
             {error && (
                 <p className="auth-error" role="alert">
                     {error}
-                </p>
-            )}
-            {notice && (
-                <p className="auth-message" role="status">
-                    {notice}
                 </p>
             )}
             <div className="auth-finish-actions">
@@ -423,8 +347,8 @@ export const AuthPage = () => {
                         )}
                     </div>
                 </section>
-            ) : session.phase === "verify" || session.phase === "onboarding" ? (
-                <FinishSignup key={session.phase} />
+            ) : session.phase === "onboarding" ? (
+                <FinishSignup />
             ) : (
                 <div className="auth-columns">
                     <RegisterForm />

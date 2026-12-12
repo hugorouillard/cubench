@@ -1,7 +1,7 @@
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faUser } from "free-regular-svg-icons-v5"
-import { NavLink, Outlet } from "react-router"
+import { Navigate, NavLink, Outlet, useMatch } from "react-router"
 import { AppLayout } from "../../components/layouts/app-layout"
 import { ErrorNotification } from "../../components/ui/error-notification"
 import { AccountMenu } from "../../features/auth/account-menu"
@@ -29,15 +29,14 @@ const SessionOutlet = ({
 
 const AppRoot = () => {
     const { session } = useAuth()
+    const login = useMatch("/login")
     const identity =
         session.phase === "ready"
             ? { id: session.account.id, uid: session.uid }
             : undefined
     const account = session.phase === "ready" ? session.account : null
     const loginLabel =
-        session.phase === "verify" || session.phase === "onboarding"
-            ? "Finish account setup"
-            : "Sign In"
+        session.phase === "onboarding" ? "Finish account setup" : "Sign In"
     return (
         <AppLayout
             accountNav={
@@ -62,6 +61,12 @@ const AppRoot = () => {
         >
             {session.phase === "checking" ? (
                 <p role="status">checking account...</p>
+            ) : session.phase === "onboarding" || session.phase === "error" ? (
+                login ? (
+                    <Outlet />
+                ) : (
+                    <Navigate to="/login" replace />
+                )
             ) : (
                 <SessionOutlet
                     key={identity?.uid ?? "guest"}

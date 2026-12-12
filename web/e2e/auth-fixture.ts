@@ -4,7 +4,7 @@ export { expect }
 
 const testPassword = "fixture-password"
 
-export const account = (id: number, username: string) => {
+export const account = (id: number, username: string, emailVerified = true) => {
     const now = Math.floor(Date.now() / 1000)
     const payload = btoa(
         JSON.stringify({
@@ -12,7 +12,7 @@ export const account = (id: number, username: string) => {
             iat: now,
             exp: now + 3600,
             auth_time: now,
-            email_verified: true,
+            email_verified: emailVerified,
             firebase: { sign_in_provider: "password" },
         }),
     )
@@ -24,6 +24,7 @@ export const account = (id: number, username: string) => {
             bio: "",
             created_at: "2026-01-01T00:00:00Z",
         },
+        emailVerified,
         email: `${username}@example.test`,
         token: `e30.${payload}.fixture`,
     }
@@ -67,7 +68,13 @@ export const test = base.extend<{ authAccounts: TestAccount[] }>({
                                     {
                                         localId,
                                         email: user.email,
-                                        emailVerified: true,
+                                        emailVerified: user.emailVerified,
+                                        providerUserInfo: [
+                                            {
+                                                providerId: "password",
+                                                rawId: user.email,
+                                            },
+                                        ],
                                     },
                                 ],
                             },

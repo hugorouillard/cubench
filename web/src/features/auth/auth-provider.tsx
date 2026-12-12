@@ -20,13 +20,6 @@ const loadProfile = async (
     user: User,
     signal: AbortSignal,
 ): Promise<AuthSession> => {
-    const token = await user.getIdTokenResult()
-    if (
-        token.signInProvider === "password" &&
-        token.claims.email_verified !== true
-    ) {
-        return { phase: "verify", email: user.email ?? "" }
-    }
     const account = await api.getProfile(
         user.uid,
         AbortSignal.any([signal, AbortSignal.timeout(5_000)]),
@@ -41,11 +34,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>()
     const previousUid = useRef<string | undefined>(undefined)
     const [pending, setPending] = useState<AuthOperation | null>(null)
-    const [signup, setSignup] = useState<{
-        uid: string
-        username: string
-        verificationSent: boolean
-    } | null>(null)
     const firebase = useQuery({
         queryKey: ["auth", "firebase"],
         queryFn: getFirebaseAuth,
@@ -62,7 +50,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     exact: true,
                 })
                 client.removeQueries({ queryKey: ["account", previous] })
-                setSignup(null)
             }
             previousUid.current = next?.uid
             setUser(next)
@@ -114,7 +101,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 emailVerified: user?.emailVerified ?? false,
                 methods:
                     user?.providerData.map((method) => method.providerId) ?? [],
-                signup: signup && signup.uid === user?.uid ? signup : null,
                 login: (email, password, remember) =>
                     run("login", async () =>
                         api.login(
@@ -132,7 +118,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                             remember,
                         ),
                     ),
-                register: (username, email, password) =>
+                register: (email, password) =>
                     run("register", async () => {
                         const firebaseAuth = await getFirebaseAuth()
                         await api.setRememberMe(firebaseAuth, true)
@@ -141,17 +127,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                             email,
                             password,
                         )
-                        let verificationSent = false
-                        try {
-                            await sendEmailVerification(result.user)
-                            verificationSent = true
-                        } finally {
-                            setSignup({
-                                uid: result.user.uid,
-                                username,
-                                verificationSent,
-                            })
-                        }
+                        // Delivery is optional; account settings can send another link.
+                        void sendEmailVerification(result.user).catch(() => {})
                     }),
                 createProfile: (username) =>
                     run("profile", async () => {
@@ -170,19 +147,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                                 }),
                             )
                         }
-                    }),
-                checkVerification: () =>
-                    run("verify", async () => {
-                        const target = currentUser()
-                        await target.reload()
-                        await target.getIdToken(true)
-                        if (
-                            !target.emailVerified ||
-                            auth?.currentUser !== target
-                        )
-                            return false
-                        await profile.refetch({ throwOnError: true })
-                        return true
                     }),
                 resendVerification: () =>
                     run("resend", () => sendEmailVerification(currentUser())),

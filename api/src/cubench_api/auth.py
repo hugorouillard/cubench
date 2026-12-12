@@ -65,8 +65,6 @@ def require_identity(
     provider = claims.get("firebase", {}).get("sign_in_provider")
     if provider not in SIGN_IN_PROVIDERS:
         raise unauthorized
-    if provider == "password" and claims.get("email_verified") is not True:
-        raise HTTPException(403, "Verify your email address first")
     return uid
 
 

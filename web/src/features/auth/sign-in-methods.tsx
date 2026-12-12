@@ -16,18 +16,19 @@ export const SignInMethods = () => {
         pending,
         linkProvider,
         linkPassword,
+        resendVerification,
     } = useAuth()
     const [error, setError] = useState("")
     const [notice, setNotice] = useState("")
     const [addingPassword, setAddingPassword] = useState(false)
     const linkedPassword = methods.includes("password")
 
-    async function link(method: string, work: () => Promise<void>) {
+    async function act(message: string, work: () => Promise<void>) {
         setError("")
         setNotice("")
         try {
             await work()
-            setNotice(`${method} linked.`)
+            setNotice(message)
         } catch (issue) {
             setError(authError(issue))
         }
@@ -42,7 +43,7 @@ export const SignInMethods = () => {
             setError("The passwords don’t match.")
             return
         }
-        void link("Email and password", async () => {
+        void act("Email and password linked.", async () => {
             await linkPassword(password)
             setAddingPassword(false)
         })
@@ -69,7 +70,9 @@ export const SignInMethods = () => {
                                 type="button"
                                 disabled={pending !== null}
                                 onClick={() =>
-                                    void link(name, () => linkProvider(id))
+                                    void act(`${name} linked.`, () =>
+                                        linkProvider(id),
+                                    )
                                 }
                             >
                                 link {name}
@@ -96,6 +99,24 @@ export const SignInMethods = () => {
                     )}
                 </li>
             </ul>
+            {linkedPassword && email && !emailVerified && (
+                <p className="auth-message">
+                    Confirm {email} is the right address for password resets.{" "}
+                    <button
+                        className="auth-text-button"
+                        type="button"
+                        disabled={pending !== null}
+                        onClick={() =>
+                            void act(
+                                "Verification email sent.",
+                                resendVerification,
+                            )
+                        }
+                    >
+                        resend verification email
+                    </button>
+                </p>
+            )}
             {addingPassword && !linkedPassword && (
                 <form className="auth-form auth-column" onSubmit={submit}>
                     <p className="auth-message">

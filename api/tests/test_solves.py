@@ -16,6 +16,16 @@ def solve_payload(solve_id: str | None = None) -> dict:
     }
 
 
+def test_solves_survive_email_verification(client: TestClient, verify_token: dict) -> None:
+    sign_in(client, "user-a")
+    verify_token["user-a"]["email_verified"] = False
+    assert client.post("/api/auth/profile", json={"username": "speedcuber"}).status_code == 201
+    solve = client.post("/api/solves", json=solve_payload())
+    assert solve.status_code == 201
+    verify_token["user-a"]["email_verified"] = True
+    assert client.get("/api/solves").json() == [solve.json()]
+
+
 def test_solve_lifecycle(account_client: TestClient) -> None:
     payload = solve_payload()
 

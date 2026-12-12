@@ -40,17 +40,6 @@ def test_usernames_are_case_insensitive(client: TestClient) -> None:
     assert client.post("/api/auth/profile", json={"username": "another"}).status_code == 201
 
 
-def test_password_users_need_verified_email(client: TestClient, verify_token: dict) -> None:
-    sign_in(client, "user-a")
-    verify_token["user-a"]["email_verified"] = False
-    assert client.get("/api/auth/profile").status_code == 403
-    assert client.post("/api/auth/profile", json={"username": "speedcuber"}).status_code == 403
-    verify_token["user-a"]["email_verified"] = True
-    assert client.post("/api/auth/profile", json={"username": "speedcuber"}).status_code == 201
-    verify_token["user-a"]["email_verified"] = False
-    assert client.get("/api/solves").status_code == 403
-
-
 @pytest.mark.parametrize("provider", ["google.com", "github.com"])
 def test_linked_provider_resolves_the_same_profile(
     account_client: TestClient, verify_token: dict, provider: str
