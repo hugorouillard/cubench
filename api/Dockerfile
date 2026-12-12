@@ -13,7 +13,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:3.12-slim-bookworm
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    CUBENCH_DB_PATH=/data/cubench.db
 RUN useradd --uid 10001 --create-home app \
     && mkdir /data && chown app:app /data
 WORKDIR /app
