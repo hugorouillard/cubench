@@ -24,7 +24,7 @@ def test_initialization_creates_the_versioned_schema(tmp_path) -> None:
         }
         version = connection.execute("PRAGMA user_version").fetchone()[0]
         journal_mode = connection.execute("PRAGMA journal_mode").fetchone()[0]
-    assert {"accounts", "auth_sessions", "solves"} <= tables
+    assert {"accounts", "solves"} == tables
     assert version == CURRENT_SCHEMA_VERSION
     assert journal_mode == "wal"
 
@@ -36,7 +36,7 @@ def test_initialization_is_idempotent(tmp_path) -> None:
     initialize_database(path)
 
     with connect(path) as connection:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == CURRENT_SCHEMA_VERSION
 
 
 def test_initialization_rejects_a_pre_release_database(tmp_path) -> None:
@@ -48,10 +48,15 @@ def test_initialization_rejects_a_pre_release_database(tmp_path) -> None:
         initialize_database(path)
 
 
-def test_initialization_rejects_an_unsupported_version(tmp_path) -> None:
-    path = tmp_path / "future.db"
+@pytest.mark.parametrize("version", [1, CURRENT_SCHEMA_VERSION + 1])
+def test_initialization_rejects_an_unsupported_version(tmp_path, version: int) -> None:
+    path = tmp_path / "other.db"
     with sqlite3.connect(path) as connection:
-        connection.execute(f"PRAGMA user_version = {CURRENT_SCHEMA_VERSION + 1}")
+        connection.execute(f"PRAGMA user_version = {version}")
+        connection.execute("CREATE TABLE retained (id INTEGER PRIMARY KEY)")
+        connection.execute("INSERT INTO retained VALUES (42)")
 
     with pytest.raises(SchemaError, match="not supported"):
         initialize_database(path)
+    with sqlite3.connect(path) as connection:
+        assert connection.execute("SELECT id FROM retained").fetchone()[0] == 42

@@ -3,7 +3,7 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from cubench_api.auth import SESSION_COOKIE
+from conftest import provision, sign_in
 
 
 def solve_payload(solve_id: str | None = None) -> dict:
@@ -75,19 +75,10 @@ def test_conflicting_duplicate_solve_is_rejected(account_client: TestClient) -> 
 
 def test_solves_are_isolated_by_account(account_client: TestClient) -> None:
     shared_id = str(uuid4())
-    account_a_session = account_client.cookies[SESSION_COOKIE]
     created = account_client.post("/api/solves", json=solve_payload(shared_id))
     assert created.status_code == 201
 
-    account_client.cookies.clear()
-    response = account_client.post(
-        "/api/auth/register",
-        json={
-            "username": "user-b",
-            "password": "test-password",
-        },
-    )
-    assert response.status_code == 201
+    provision(account_client, "user-b")
     assert account_client.get("/api/solves").json() == []
     update = account_client.patch(f"/api/solves/{shared_id}", json={"penalty": "dnf"})
     assert update.status_code == 404
@@ -95,7 +86,7 @@ def test_solves_are_isolated_by_account(account_client: TestClient) -> None:
     created = account_client.post("/api/solves", json=solve_payload(shared_id))
     assert created.status_code == 201
 
-    account_client.cookies.set(SESSION_COOKIE, account_a_session)
+    sign_in(account_client, "user-a")
     assert account_client.get("/api/solves").json()[0]["penalty"] == "none"
 
 
@@ -112,14 +103,7 @@ def test_export_contains_account_and_solves(account_client: TestClient) -> None:
     account_a_solve = solve_payload()
     account_client.post("/api/solves", json=account_a_solve)
 
-    account_client.cookies.clear()
-    account_client.post(
-        "/api/auth/register",
-        json={
-            "username": "user-b",
-            "password": "test-password",
-        },
-    )
+    provision(account_client, "user-b")
     account_b_solve = solve_payload()
     account_client.post("/api/solves", json=account_b_solve)
 
