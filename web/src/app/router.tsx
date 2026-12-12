@@ -1,12 +1,10 @@
-import type { QueryClient } from "@tanstack/react-query"
-import { useQueryClient } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { createBrowserRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import { NotFoundRoute } from "./routes/not-found"
 import AppRoot from "./routes/root"
 
-const createAppRouter = (queryClient: QueryClient) =>
+const createAppRouter = () =>
     createBrowserRouter([
         {
             path: "/",
@@ -31,7 +29,6 @@ const createAppRouter = (queryClient: QueryClient) =>
                     lazy: () =>
                         import("./routes/app/account").then((module) => ({
                             Component: module.AccountRoute,
-                            loader: () => module.loader(queryClient),
                         })),
                 },
             ],
@@ -43,7 +40,6 @@ const createAppRouter = (queryClient: QueryClient) =>
     ])
 
 export const AppRouter = () => {
-    const queryClient = useQueryClient()
-    const router = useMemo(() => createAppRouter(queryClient), [queryClient])
+    const router = useMemo(createAppRouter, [])
     return <RouterProvider router={router} />
 }

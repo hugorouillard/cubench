@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from "react"
+import { lazy, type ReactNode, Suspense, useMemo, useState } from "react"
 import type { SolveActionsProps } from "../../components/solves/solve-actions"
 import { lifetimeSolveSummary } from "../../lib/solves/stats"
 import type { AccountDetails, Solve } from "../../types"
@@ -18,17 +18,21 @@ const AccountProgression = lazy(() =>
 )
 
 type AccountDashboardProps = {
+    uid: string
     account: AccountDetails
     solves: Solve[]
     actions: SolveActionsProps
     onAccountChange: (updated: AccountDetails) => void
+    signInMethods: ReactNode
 }
 
 export const AccountDashboard = ({
+    uid,
     account,
     solves,
     actions,
     onAccountChange,
+    signInMethods,
 }: AccountDashboardProps) => {
     const [editing, setEditing] = useState(false)
     const today = localDateKey(new Date())
@@ -68,8 +72,10 @@ export const AccountDashboard = ({
                 <AccountProgression solves={solves} />
             </Suspense>
             <RecentSolves solves={solves} actions={actions} />
+            {signInMethods}
             {editing && (
                 <AccountEditor
+                    uid={uid}
                     account={account}
                     onSaved={onAccountChange}
                     onClose={() => setEditing(false)}

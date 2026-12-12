@@ -1,9 +1,6 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./auth-fixture"
 
 test("running centers the clock without hiding the brand", async ({ page }) => {
-    await page.route("**/api/auth/session", (route) =>
-        route.fulfill({ status: 401 }),
-    )
     await page.goto("/")
     await expect(page.getByTitle("Generate another scramble")).toBeEnabled()
     await page.keyboard.down("Space")
@@ -32,9 +29,6 @@ test("after closing mobile settings Space starts inspection, even with hide time
     page,
 }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.route("**/api/auth/session", (route) =>
-        route.fulfill({ status: 401 }),
-    )
     await page.goto("/")
     await expect(page.getByTitle("Generate another scramble")).toBeEnabled()
     await page.getByRole("button", { name: "practice settings" }).click()

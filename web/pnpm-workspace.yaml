@@ -4,3 +4,6 @@ allowBuilds:
   '@fortawesome/free-brands-svg-icons': false
   '@fortawesome/free-regular-svg-icons': false
   '@fortawesome/free-solid-svg-icons': false
+  # Authentication works without Firebase's optional native installs.
+  '@firebase/util': false
+  protobufjs: false

@@ -22,11 +22,4 @@ export type Account = AccountDetails & {
     username: string
 }
 
-export type RegistrationInput = {
-    username: string
-    password: string
-}
-
-export type LoginInput = RegistrationInput
-
 export type AccountInput = Pick<AccountDetails, "display_name" | "bio">

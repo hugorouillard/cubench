@@ -1,11 +1,8 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./auth-fixture"
 
 test("Versus is discoverable next to Timer but does not leave practice", async ({
     page,
 }) => {
-    await page.route("**/api/auth/session", (route) =>
-        route.fulfill({ status: 401 }),
-    )
     await page.goto("/")
     const nav = page.getByRole("navigation", { name: "Main views" })
     await nav.getByRole("link", { name: "Timer" }).focus()
@@ -18,4 +15,10 @@ test("Versus is discoverable next to Timer but does not leave practice", async (
     await expect(page).toHaveURL(/\/$/)
     await nav.getByRole("link", { name: "Sign In" }).click()
     await expect(page).toHaveURL(/\/login$/)
+    await expect(
+        page.getByRole("button", { name: "Continue with Google" }),
+    ).toBeVisible()
+    await expect(
+        page.getByRole("button", { name: "Continue with GitHub" }),
+    ).toBeVisible()
 })

@@ -35,7 +35,7 @@ const phaseInstruction = (phase: TimerPhase, inspect: boolean) => {
 }
 
 export const PracticeRoute = () => {
-    const { account, checking } = useAuth()
+    const { session: auth } = useAuth()
     const session = usePracticeSession()
     const { scramble, error, next } = useScramble()
     const [settingsOpen, setSettingsOpen] = useState(false)
@@ -44,7 +44,7 @@ export const PracticeRoute = () => {
     const save = useMutation({ mutationFn: session.save, onSuccess: next })
     const unsaved = save.isPending || save.isError ? save.variables : undefined
     const { phase, elapsedMs } = useTimer(
-        Boolean(scramble && !checking && !unsaved && !settingsOpen),
+        Boolean(scramble && !unsaved && !settingsOpen),
         inspectionEnabled,
         (duration_ms, penalty) => {
             save.mutate({
@@ -70,9 +70,10 @@ export const PracticeRoute = () => {
         [session.solves],
     )
     const clearSession = () => {
-        const message = account
-            ? "Clear this practice session? Your saved solves will remain in your account."
-            : "Clear this practice session? This cannot be undone."
+        const message =
+            auth.phase === "ready"
+                ? "Clear this practice session? Your saved solves will remain in your account."
+                : "Clear this practice session? This cannot be undone."
         if (window.confirm(message)) session.clear()
     }
     return (

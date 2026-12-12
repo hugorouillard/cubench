@@ -10,25 +10,25 @@ import {
     useStoredSessionList,
 } from "./use-stored-session-list"
 
-export const useSessionState = (accountId?: number) => {
-    const signedIn = accountId !== undefined
+export const useSessionState = (account?: { id: number; uid: string }) => {
+    const uid = account?.uid
     const guest = useStoredSessionList(
-        signedIn ? null : "cubench:session:guest",
+        account ? null : "cubench:session:guest",
         isGuestSolve,
     )
     const members = useStoredSessionList(
-        signedIn ? `cubench:session:account:${accountId}` : null,
+        account ? `cubench:session:account:${account.id}` : null,
         isSolveId,
     )
     const queryClient = useQueryClient()
-    const options = api.getSolvesQueryOptions(accountId)
-    const hasMembers = signedIn && members.items.length > 0
+    const options = api.getSolvesQueryOptions(uid)
+    const hasMembers = uid !== undefined && members.items.length > 0
     const history = useQuery({ ...options, enabled: hasMembers })
     const solves = useMemo(() => {
-        if (!signedIn) return guest.items
+        if (!uid) return guest.items
         const ids = new Set(members.items)
         return history.data?.filter((solve) => ids.has(solve.id)) ?? []
-    }, [signedIn, guest.items, members.items, history.data])
+    }, [uid, guest.items, members.items, history.data])
     const updateHistory = async (change: (rows: Solve[]) => Solve[]) => {
         const { queryKey } = options
         await queryClient.cancelQueries({ queryKey })
@@ -41,8 +41,8 @@ export const useSessionState = (accountId?: number) => {
     }
 
     const save = async (input: SolveInput) => {
-        if (signedIn) {
-            const solve = await api.createSolve(input)
+        if (uid) {
+            const solve = await api.createSolve(uid, input)
             members.update((ids) => [
                 solve.id,
                 ...ids.filter((id) => id !== solve.id),
@@ -68,8 +68,8 @@ export const useSessionState = (accountId?: number) => {
             selected: Penalty
         }) => {
             const penalty = togglePenalty(solve.penalty, selected)
-            if (signedIn) {
-                const updated = await api.updatePenalty(solve.id, penalty)
+            if (uid) {
+                const updated = await api.updatePenalty(uid, solve.id, penalty)
                 await updateHistory((rows) =>
                     rows.map((row) => (row.id === solve.id ? updated : row)),
                 )
@@ -84,8 +84,8 @@ export const useSessionState = (accountId?: number) => {
     })
     const remove = useMutation({
         mutationFn: async (solve: Solve) => {
-            if (signedIn) {
-                await api.deleteSolve(solve.id)
+            if (uid) {
+                await api.deleteSolve(uid, solve.id)
                 members.update((ids) => ids.filter((id) => id !== solve.id))
                 await updateHistory((rows) =>
                     rows.filter((row) => row.id !== solve.id),
@@ -100,7 +100,7 @@ export const useSessionState = (accountId?: number) => {
     return {
         solves,
         save,
-        clear: () => (signedIn ? members : guest).update(() => []),
+        clear: () => (uid ? members : guest).update(() => []),
         historyStatus:
             hasMembers && !history.data
                 ? history.error
