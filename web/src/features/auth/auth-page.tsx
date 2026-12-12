@@ -5,7 +5,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { type FormEvent, useRef, useState } from "react"
-import { Link } from "react-router"
 import { authError } from "./auth-error"
 import { useAuth } from "./use-auth"
 import "./auth-page.css"
@@ -377,7 +376,6 @@ const FinishSignup = () => {
                 </p>
             )}
             <div className="auth-finish-actions">
-                <Link to="/">practice as a guest</Link>
                 <button
                     type="button"
                     className="auth-text-button"

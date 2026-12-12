@@ -128,8 +128,7 @@
 }
 
 .auth-secondary:hover:not(:disabled),
-.auth-text-button:hover:not(:disabled),
-.auth-finish-actions a:hover {
+.auth-text-button:hover:not(:disabled) {
     color: var(--main-color);
 }
 
