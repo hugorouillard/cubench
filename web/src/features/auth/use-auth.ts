@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react"
 import type { Account, AccountDetails } from "../../types"
-import type { SocialProvider } from "./api/auth"
+import type { SocialProvider } from "./firebase-auth"
 
 export type AuthOperation =
     | "login"

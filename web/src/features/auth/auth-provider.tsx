@@ -1,17 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import {
-    createUserWithEmailAndPassword,
-    EmailAuthProvider,
-    linkWithCredential,
-    linkWithPopup,
-    onAuthStateChanged,
-    sendEmailVerification,
-    signOut,
-    type User,
-} from "firebase/auth"
+import type { User } from "firebase/auth"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { getFirebaseAuth } from "../../lib/firebase-client"
-import * as api from "./api/auth"
+import * as profileApi from "./api/profile"
+import * as firebaseAuth from "./firebase-auth"
 import { AuthContext, type AuthOperation, type AuthSession } from "./use-auth"
 
 const profileKey = (uid: string | undefined) =>
@@ -20,7 +12,7 @@ const loadProfile = async (
     user: User,
     signal: AbortSignal,
 ): Promise<AuthSession> => {
-    const account = await api.getProfile(
+    const account = await profileApi.getProfile(
         user.uid,
         AbortSignal.any([signal, AbortSignal.timeout(5_000)]),
     )
@@ -42,7 +34,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const auth = firebase.data
     useEffect(() => {
         if (!auth) return
-        return onAuthStateChanged(auth, (next) => {
+        return auth.onAuthStateChanged((next) => {
             const previous = previousUid.current
             if (previous !== undefined && previous !== next?.uid) {
                 client.removeQueries({
@@ -102,38 +94,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 methods:
                     user?.providerData.map((method) => method.providerId) ?? [],
                 login: (email, password, remember) =>
-                    run("login", async () =>
-                        api.login(
-                            await getFirebaseAuth(),
-                            email,
-                            password,
-                            remember,
-                        ),
+                    run("login", () =>
+                        firebaseAuth.login(email, password, remember),
                     ),
                 loginWithProvider: (provider, remember) =>
-                    run("login", async () =>
-                        api.loginWithProvider(
-                            await getFirebaseAuth(),
-                            provider,
-                            remember,
-                        ),
+                    run("login", () =>
+                        firebaseAuth.loginWithProvider(provider, remember),
                     ),
                 register: (email, password) =>
-                    run("register", async () => {
-                        const firebaseAuth = await getFirebaseAuth()
-                        await api.setRememberMe(firebaseAuth, true)
-                        const result = await createUserWithEmailAndPassword(
-                            firebaseAuth,
-                            email,
-                            password,
-                        )
-                        // Delivery is optional; account settings can send another link.
-                        void sendEmailVerification(result.user).catch(() => {})
-                    }),
+                    run("register", () =>
+                        firebaseAuth.register(email, password),
+                    ),
                 createProfile: (username) =>
                     run("profile", async () => {
                         const target = currentUser()
-                        const account = await api.createProfile(
+                        const account = await profileApi.createProfile(
                             target.uid,
                             username,
                         )
@@ -149,40 +124,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                         }
                     }),
                 resendVerification: () =>
-                    run("resend", () => sendEmailVerification(currentUser())),
-                resetPassword: (email) =>
-                    run("reset", async () =>
-                        api.resetPassword(await getFirebaseAuth(), email),
+                    run("resend", () =>
+                        firebaseAuth.sendEmailVerification(currentUser()),
                     ),
+                resetPassword: (email) =>
+                    run("reset", () => firebaseAuth.resetPassword(email)),
                 linkProvider: (provider) =>
-                    run("link", async () => {
-                        await linkWithPopup(
-                            currentUser(),
-                            api.socialProvider(provider),
-                        )
-                    }),
+                    run("link", () =>
+                        firebaseAuth.linkProvider(currentUser(), provider),
+                    ),
                 linkPassword: (password) =>
-                    run("link", async () => {
-                        const target = currentUser()
-                        if (!target.emailVerified || !target.email)
-                            throw new Error(
-                                "A verified email address is required",
-                            )
-                        await linkWithCredential(
-                            target,
-                            EmailAuthProvider.credential(
-                                target.email,
-                                password,
-                            ),
-                        )
-                    }),
+                    run("link", () =>
+                        firebaseAuth.linkPassword(currentUser(), password),
+                    ),
                 retry: () => {
                     void (firebase.isError
                         ? firebase.refetch()
                         : profile.refetch())
                 },
-                logout: () =>
-                    run("logout", async () => signOut(await getFirebaseAuth())),
+                logout: () => run("logout", firebaseAuth.logout),
                 applyAccount: (updated) => {
                     if (!user || auth?.currentUser !== user) return
                     client.setQueryData<AuthSession>(
