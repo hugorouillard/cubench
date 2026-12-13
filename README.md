@@ -34,9 +34,9 @@ just dev
 ```
 
 React, FastAPI, and SQLite run locally; only sign-in uses Firebase.
-Email/password users can choose a username and save solves immediately. The
-verification email confirms their recovery address; they can request another
-from **sign-in methods** without interrupting practice.
+Email/password users choose a username when signing up and land on their
+account page already signed in. The banner there lets them resend the
+verification email; they can save solves without verifying first.
 
 If you have a pre-Firebase development database, set `CUBENCH_DB_PATH` in `.env`
 to the absolute path of a new file. The app refuses the old schema rather than

@@ -3,6 +3,7 @@ import type { User } from "firebase/auth"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { getFirebaseAuth } from "../../lib/firebase-client"
 import * as profileApi from "./api/profile"
+import { authError } from "./auth-error"
 import * as firebaseAuth from "./firebase-auth"
 import { AuthContext, type AuthOperation, type AuthSession } from "./use-auth"
 
@@ -23,7 +24,9 @@ const loadProfile = async (
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const client = useQueryClient()
-    const [user, setUser] = useState<User | null>()
+    const [identity, setIdentity] = useState<{ user: User | null }>()
+    const user = identity?.user
+    const emailVerified = user?.emailVerified ?? false
     const previousUid = useRef<string | undefined>(undefined)
     const [pending, setPending] = useState<AuthOperation | null>(null)
     const firebase = useQuery({
@@ -34,7 +37,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const auth = firebase.data
     useEffect(() => {
         if (!auth) return
-        return auth.onAuthStateChanged((next) => {
+        return auth.onIdTokenChanged((next) => {
             const previous = previousUid.current
             if (previous !== undefined && previous !== next?.uid) {
                 client.removeQueries({
@@ -44,13 +47,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 client.removeQueries({ queryKey: ["account", previous] })
             }
             previousUid.current = next?.uid
-            setUser(next)
+            // Firebase reloads verification and linked methods on the same User object.
+            setIdentity({ user: next })
         })
     }, [auth, client])
 
+    useEffect(() => {
+        if (!user?.email || emailVerified) return
+        const refresh = () => {
+            void user.reload().catch(() => {})
+        }
+        window.addEventListener("focus", refresh)
+        return () => window.removeEventListener("focus", refresh)
+    }, [user, emailVerified])
+
     const profile = useQuery({
         queryKey: profileKey(user?.uid),
-        enabled: Boolean(user),
+        enabled: Boolean(user) && pending !== "register",
         queryFn: ({ signal }) => (user ? loadProfile(user, signal) : null),
         staleTime: Infinity,
     })
@@ -82,6 +95,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             throw new Error("Sign in again")
         return user
     }
+    const saveProfile = async (target: User, username: string) => {
+        const account = await profileApi.createProfile(target.uid, username)
+        if (auth?.currentUser === target) {
+            client.setQueryData<AuthSession>(profileKey(target.uid), () => ({
+                phase: "ready",
+                uid: target.uid,
+                account,
+            }))
+        }
+    }
 
     return (
         <AuthContext.Provider
@@ -90,7 +113,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 signedIn: Boolean(user),
                 pending,
                 email: user?.email ?? null,
-                emailVerified: user?.emailVerified ?? false,
+                emailVerified,
                 methods:
                     user?.providerData.map((method) => method.providerId) ?? [],
                 login: (email, password, remember) =>
@@ -101,28 +124,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     run("login", () =>
                         firebaseAuth.loginWithProvider(provider, remember),
                     ),
-                register: (email, password) =>
-                    run("register", () =>
-                        firebaseAuth.register(email, password),
-                    ),
-                createProfile: (username) =>
-                    run("profile", async () => {
-                        const target = currentUser()
-                        const account = await profileApi.createProfile(
-                            target.uid,
-                            username,
+                register: (email, password, username) =>
+                    run("register", async () => {
+                        const target = await firebaseAuth.register(
+                            email,
+                            password,
                         )
-                        if (auth?.currentUser === target) {
-                            client.setQueryData<AuthSession>(
-                                profileKey(target.uid),
-                                () => ({
-                                    phase: "ready",
-                                    uid: target.uid,
-                                    account,
-                                }),
-                            )
+                        try {
+                            await saveProfile(target, username)
+                        } catch (issue) {
+                            // Firebase already signed them in; retry only the username.
+                            if (auth?.currentUser === target) {
+                                client.setQueryData<AuthSession>(
+                                    profileKey(target.uid),
+                                    () => ({
+                                        phase: "onboarding",
+                                        error: authError(issue),
+                                    }),
+                                )
+                            }
                         }
                     }),
+                createProfile: (username) =>
+                    run("profile", () => saveProfile(currentUser(), username)),
                 resendVerification: () =>
                     run("resend", () =>
                         firebaseAuth.sendEmailVerification(currentUser()),

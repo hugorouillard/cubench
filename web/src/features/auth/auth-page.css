@@ -167,6 +167,34 @@
     margin-top: 0.65rem;
 }
 
+.verification-notice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border: 4px solid var(--sub-alt-color);
+    border-radius: var(--roundness);
+    padding: 1rem;
+}
+
+.verification-notice p {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.verification-notice svg {
+    flex-shrink: 0;
+    color: var(--sub-color);
+    font-size: 2rem;
+}
+
+.verification-notice > div {
+    flex-basis: 100%;
+}
+
 .sign-in-methods h2 {
     font-size: 1rem;
     font-weight: 400;

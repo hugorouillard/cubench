@@ -16,7 +16,6 @@ export const SignInMethods = () => {
         pending,
         linkProvider,
         linkPassword,
-        resendVerification,
     } = useAuth()
     const [error, setError] = useState("")
     const [notice, setNotice] = useState("")
@@ -99,24 +98,6 @@ export const SignInMethods = () => {
                     )}
                 </li>
             </ul>
-            {linkedPassword && email && !emailVerified && (
-                <p className="auth-message">
-                    Confirm {email} is the right address for password resets.{" "}
-                    <button
-                        className="auth-text-button"
-                        type="button"
-                        disabled={pending !== null}
-                        onClick={() =>
-                            void act(
-                                "Verification email sent.",
-                                resendVerification,
-                            )
-                        }
-                    >
-                        resend verification email
-                    </button>
-                </p>
-            )}
             {addingPassword && !linkedPassword && (
                 <form className="auth-form auth-column" onSubmit={submit}>
                     <p className="auth-message">

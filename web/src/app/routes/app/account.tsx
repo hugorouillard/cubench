@@ -3,6 +3,7 @@ import { Navigate } from "react-router"
 import { AccountDashboard } from "../../../features/account/account-dashboard"
 import { SignInMethods } from "../../../features/auth/sign-in-methods"
 import { useAuth } from "../../../features/auth/use-auth"
+import { VerificationNotice } from "../../../features/auth/verification-notice"
 import { getSolvesQueryOptions } from "../../../features/solves/api/solves"
 import type { Account } from "../../../types"
 import { usePracticeSession } from "../../use-practice-session"
@@ -32,7 +33,6 @@ const SignedInDashboard = ({
             solves={history.data}
             actions={{ disabled: pending, onPenalty, onDelete }}
             onAccountChange={applyAccount}
-            signInMethods={<SignInMethods />}
         />
     )
 }
@@ -40,7 +40,11 @@ const SignedInDashboard = ({
 export const AccountRoute = () => {
     const { session } = useAuth()
     return session.phase === "ready" ? (
-        <SignedInDashboard uid={session.uid} account={session.account} />
+        <main className="account-page page-width">
+            <VerificationNotice />
+            <SignedInDashboard uid={session.uid} account={session.account} />
+            <SignInMethods />
+        </main>
     ) : (
         <Navigate to="/login" replace />
     )

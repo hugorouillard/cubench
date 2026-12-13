@@ -11,7 +11,8 @@ export type AuthOperation =
     | "reset"
     | "link"
 export type AuthSession =
-    | { phase: "checking" | "guest" | "onboarding" }
+    | { phase: "checking" | "guest" }
+    | { phase: "onboarding"; error?: string }
     | { phase: "error"; message: string }
     | { phase: "ready"; uid: string; account: Account }
 
@@ -27,7 +28,11 @@ export type AuthContextValue = {
         provider: SocialProvider,
         remember: boolean,
     ) => Promise<void>
-    register: (email: string, password: string) => Promise<void>
+    register: (
+        email: string,
+        password: string,
+        username: string,
+    ) => Promise<void>
     createProfile: (username: string) => Promise<void>
     resendVerification: () => Promise<void>
     resetPassword: (email: string) => Promise<void>

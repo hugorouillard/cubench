@@ -38,7 +38,7 @@ const RegisterForm = () => {
         }
         setError("")
         try {
-            await register(email, password)
+            await register(email, password, String(data.get("username")))
         } catch (issue) {
             setError(authError(issue))
         }
@@ -55,6 +55,14 @@ const RegisterForm = () => {
                 create account
             </h2>
             <form className="auth-form" onSubmit={submit}>
+                <input
+                    {...usernameInput}
+                    required
+                    autoComplete="username"
+                    aria-label="username"
+                    placeholder="username"
+                    disabled={pending !== null}
+                />
                 <input
                     required
                     name="email"
@@ -252,9 +260,9 @@ const LoginForm = () => {
     )
 }
 
-const FinishSignup = () => {
+const FinishSignup = ({ initialError }: { initialError?: string }) => {
     const { pending, createProfile, logout } = useAuth()
-    const [error, setError] = useState("")
+    const [error, setError] = useState(initialError ?? "")
 
     async function act(work: () => Promise<void>) {
         setError("")
@@ -348,7 +356,7 @@ export const AuthPage = () => {
                     </div>
                 </section>
             ) : session.phase === "onboarding" ? (
-                <FinishSignup />
+                <FinishSignup initialError={session.error} />
             ) : (
                 <div className="auth-columns">
                     <RegisterForm />

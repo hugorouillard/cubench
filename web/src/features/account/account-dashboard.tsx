@@ -1,4 +1,4 @@
-import { lazy, type ReactNode, Suspense, useMemo, useState } from "react"
+import { lazy, Suspense, useMemo, useState } from "react"
 import type { SolveActionsProps } from "../../components/solves/solve-actions"
 import { lifetimeSolveSummary } from "../../lib/solves/stats"
 import type { AccountDetails, Solve } from "../../types"
@@ -23,7 +23,6 @@ type AccountDashboardProps = {
     solves: Solve[]
     actions: SolveActionsProps
     onAccountChange: (updated: AccountDetails) => void
-    signInMethods: ReactNode
 }
 
 export const AccountDashboard = ({
@@ -32,7 +31,6 @@ export const AccountDashboard = ({
     solves,
     actions,
     onAccountChange,
-    signInMethods,
 }: AccountDashboardProps) => {
     const [editing, setEditing] = useState(false)
     const today = localDateKey(new Date())
@@ -44,7 +42,7 @@ export const AccountDashboard = ({
         new Date(records.earliestSolveAt ?? account.created_at).getFullYear(),
     )
     return (
-        <main className="account-page page-width">
+        <>
             <AccountSummary
                 account={account}
                 lifetime={{ ...records, ...activity }}
@@ -72,7 +70,6 @@ export const AccountDashboard = ({
                 <AccountProgression solves={solves} />
             </Suspense>
             <RecentSolves solves={solves} actions={actions} />
-            {signInMethods}
             {editing && (
                 <AccountEditor
                     uid={uid}
@@ -81,6 +78,6 @@ export const AccountDashboard = ({
                     onClose={() => setEditing(false)}
                 />
             )}
-        </main>
+        </>
     )
 }
