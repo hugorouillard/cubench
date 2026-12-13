@@ -18,21 +18,10 @@ class ConfigError(RuntimeError):
 class RuntimeConfig:
     """Settings required by the API for its process lifetime."""
 
-    environment: str
     db_path: Path
-    cookie_secure: bool
-
-
-def _boolean_setting(name: str, default: bool) -> bool:
-    value = os.getenv(name)
-    if value is None:
-        return default
-    normalized = value.strip().lower()
-    if normalized in {"1", "true", "yes"}:
-        return True
-    if normalized in {"0", "false", "no"}:
-        return False
-    raise ConfigError(f"{name} must be true or false")
+    firebase_project_id: str
+    firebase_api_key: str
+    firebase_auth_domain: str
 
 
 def load_runtime_config() -> RuntimeConfig:
@@ -53,20 +42,27 @@ def load_runtime_config() -> RuntimeConfig:
         else Path(__file__).resolve().parents[2] / "data" / "cubench.db"
     )
 
-    cookie_secure = _boolean_setting("CUBENCH_COOKIE_SECURE", False)
-
     if environment == "production":
         if configured_path is None:
             raise ConfigError("CUBENCH_DB_PATH must be set in production")
         if not db_path.is_absolute():
             raise ConfigError("CUBENCH_DB_PATH must be absolute in production")
-        if not cookie_secure:
-            raise ConfigError("CUBENCH_COOKIE_SECURE must be true in production")
+
+    # The Admin SDK would accept unsigned tokens if this variable were set.
+    if os.getenv("FIREBASE_AUTH_EMULATOR_HOST"):
+        raise ConfigError("FIREBASE_AUTH_EMULATOR_HOST must not be set")
+
+    project_id = os.getenv("CUBENCH_FIREBASE_PROJECT_ID", "").strip()
+    api_key = os.getenv("CUBENCH_FIREBASE_API_KEY", "").strip()
+    auth_domain = os.getenv("CUBENCH_FIREBASE_AUTH_DOMAIN", "").strip()
+    if not project_id or not api_key:
+        raise ConfigError("Set CUBENCH_FIREBASE_PROJECT_ID and CUBENCH_FIREBASE_API_KEY")
 
     return RuntimeConfig(
-        environment=environment,
         db_path=db_path,
-        cookie_secure=cookie_secure,
+        firebase_project_id=project_id,
+        firebase_api_key=api_key,
+        firebase_auth_domain=auth_domain or f"{project_id}.firebaseapp.com",
     )
 
 

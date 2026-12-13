@@ -18,6 +18,7 @@ const AccountProgression = lazy(() =>
 )
 
 type AccountDashboardProps = {
+    uid: string
     account: AccountDetails
     solves: Solve[]
     actions: SolveActionsProps
@@ -25,6 +26,7 @@ type AccountDashboardProps = {
 }
 
 export const AccountDashboard = ({
+    uid,
     account,
     solves,
     actions,
@@ -40,7 +42,7 @@ export const AccountDashboard = ({
         new Date(records.earliestSolveAt ?? account.created_at).getFullYear(),
     )
     return (
-        <main className="account-page page-width">
+        <>
             <AccountSummary
                 account={account}
                 lifetime={{ ...records, ...activity }}
@@ -70,11 +72,12 @@ export const AccountDashboard = ({
             <RecentSolves solves={solves} actions={actions} />
             {editing && (
                 <AccountEditor
+                    uid={uid}
                     account={account}
                     onSaved={onAccountChange}
                     onClose={() => setEditing(false)}
                 />
             )}
-        </main>
+        </>
     )
 }

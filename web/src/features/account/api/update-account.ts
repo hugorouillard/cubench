@@ -1,8 +1,8 @@
-import { request } from "../../../lib/api-client"
+import { authenticatedRequest } from "../../../lib/authenticated-request"
 import type { AccountDetails, AccountInput } from "../../../types"
 
-export const updateAccount = (input: AccountInput) =>
-    request<AccountDetails>("/api/account", {
+export const updateAccount = (uid: string, input: AccountInput) =>
+    authenticatedRequest<AccountDetails>(uid, "/api/account", {
         method: "PATCH",
         body: JSON.stringify(input),
     })

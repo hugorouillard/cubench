@@ -2,7 +2,7 @@ from datetime import datetime
 
 from fastapi.testclient import TestClient
 
-from cubench_api.auth import SESSION_COOKIE
+from conftest import provision, sign_in
 
 
 def test_default_account_is_created(account_client: TestClient) -> None:
@@ -50,23 +50,13 @@ def test_account_rejects_overlong_bio(account_client: TestClient) -> None:
 
 
 def test_account_details_are_isolated_by_account(account_client: TestClient) -> None:
-    account_a_session = account_client.cookies[SESSION_COOKIE]
     account_client.patch(
         "/api/account", json={"display_name": "Cuber A", "bio": "first"}
     )
 
-    account_client.cookies.clear()
-    response = account_client.post(
-        "/api/auth/register",
-        json={
-            "username": "user-b",
-            "password": "test-password",
-        },
-    )
-
-    assert response.status_code == 201
+    provision(account_client, "user-b")
     assert account_client.get("/api/account").json()["display_name"] == "user-b"
-    account_client.cookies.set(SESSION_COOKIE, account_a_session)
+    sign_in(account_client, "user-a")
     assert account_client.get("/api/account").json()["display_name"] == "Cuber A"
 
 

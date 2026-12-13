@@ -3,13 +3,13 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from uuid import UUID
 
+import firebase_admin
 from fastapi import FastAPI, HTTPException, Response, status
 from fastapi.responses import JSONResponse
 
-from cubench_api.auth import AccountDependency, router as auth_router
+from cubench_api.auth import AccountDependency, initialize_firebase, router as auth_router
 from cubench_api.config import ConfigDependency, load_runtime_config
 from cubench_api.database import connect, database_is_ready, initialize_database
-from cubench_api.dev_account import seed_dev_account
 from cubench_api.schemas import (
     AccountDetails,
     AccountUpdate,
@@ -24,13 +24,15 @@ from cubench_api.schemas import (
 async def lifespan(app: FastAPI):
     config = load_runtime_config()
     initialize_database(config.db_path)
-    if config.environment == "development":
-        seed_dev_account(config.db_path)
+    firebase = initialize_firebase(config)
     app.state.runtime_config = config
+    app.state.firebase = firebase
     try:
         yield
     finally:
         del app.state.runtime_config
+        del app.state.firebase
+        firebase_admin.delete_app(firebase)
 
 
 app = FastAPI(title="Cubench API", lifespan=lifespan)

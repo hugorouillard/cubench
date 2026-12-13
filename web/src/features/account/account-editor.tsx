@@ -2,14 +2,16 @@ import { faXmark } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useMutation } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
-import type { AccountDetails } from "../../types"
+import type { AccountDetails, AccountInput } from "../../types"
 import { updateAccount } from "./api/update-account"
 
 export const AccountEditor = ({
+    uid,
     account,
     onClose,
     onSaved,
 }: {
+    uid: string
     account: AccountDetails
     onClose: () => void
     onSaved: (updated: AccountDetails) => void
@@ -18,7 +20,7 @@ export const AccountEditor = ({
     const [name, setName] = useState(account.display_name)
     const [bio, setBio] = useState(account.bio)
     const save = useMutation({
-        mutationFn: updateAccount,
+        mutationFn: (input: AccountInput) => updateAccount(uid, input),
         onSuccess: (updated) => {
             onSaved(updated)
             onClose()

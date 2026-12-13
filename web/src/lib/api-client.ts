@@ -10,12 +10,11 @@ export const request = async <T>(
     path: string,
     options?: RequestInit,
 ): Promise<T> => {
-    const response = await fetch(path, {
-        headers: options?.body
-            ? { "Content-Type": "application/json" }
-            : undefined,
-        ...options,
-    })
+    const headers = new Headers(options?.headers)
+    if (options?.body && !headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json")
+    }
+    const response = await fetch(path, { ...options, headers })
     if (!response.ok) {
         const body = await response.json().catch(() => null)
         const detail = body?.detail
