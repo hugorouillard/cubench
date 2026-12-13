@@ -2,7 +2,7 @@
 
 A web-based speedcubing timer inspired by [Monkeytype](https://monkeytype.com/).
 
-csTimer is powerful, but getting the experience I wanted meant too much manual
+Alternatives like csTimer are powerful, but getting the experience I wanted meant too much manual
 setup and management. Cubench is my attempt to build that experience into the
 starting point.
 
