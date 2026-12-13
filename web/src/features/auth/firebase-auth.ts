@@ -57,8 +57,6 @@ export const register = async (email: string, password: string) => {
     const auth = await getFirebaseAuth()
     await setRememberMe(auth, true)
     const { user } = await createUserWithEmailAndPassword(auth, email, password)
-    // Don't wait for email delivery before opening the account.
-    void sendEmailVerification(user).catch(() => {})
     return user
 }
 

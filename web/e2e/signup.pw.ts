@@ -18,6 +18,9 @@ test("signup opens the account with a verification reminder even if the first em
 }) => {
     const user = account(1, "solver", false)
     authAccounts.push(user)
+    await page.route("**/api/auth/username-availability", (route) =>
+        route.fulfill({ status: 204 }),
+    )
     await page.route("**/api/auth/profile", async (route) => {
         if (route.request().method() === "GET")
             return route.fulfill({ json: null })
@@ -68,30 +71,69 @@ test("signup opens the account with a verification reminder even if the first em
     await expect(page).toHaveURL(/\/account$/)
 })
 
-test("a taken username can be corrected without creating another sign-in", async ({
-    page,
-    authAccounts,
-}) => {
-    const user = account(1, "solver", false)
-    authAccounts.push(user)
-    await page.route("**/api/auth/profile", (route) => {
-        if (route.request().method() === "GET")
-            return route.fulfill({ json: null })
-        return route.request().postDataJSON().username === user.profile.username
-            ? route.fulfill({ status: 201, json: user.profile })
-            : route.fulfill({
-                  status: 409,
-                  json: { detail: "Username is already taken" },
-              })
+for (const timing of ["before", "during"] as const) {
+    test(`a username taken ${timing} signup shows an inline error and allows a retry`, async ({
+        page,
+        authAccounts,
+    }) => {
+        const user = account(1, "solver", false)
+        authAccounts.push(user)
+        const taken = {
+            status: 409,
+            json: { detail: "Username is already taken" },
+        }
+        await page.route("**/api/auth/username-availability", (route) =>
+            route.fulfill(
+                timing === "before" &&
+                    route.request().postDataJSON().username === "taken"
+                    ? taken
+                    : { status: 204 },
+            ),
+        )
+        await page.route("**/api/auth/profile", (route) => {
+            if (route.request().method() === "GET")
+                return route.fulfill({ json: null })
+            return route.fulfill(
+                route.request().postDataJSON().username === "taken"
+                    ? taken
+                    : { status: 201, json: user.profile },
+            )
+        })
+        await page.route("**/api/solves", (route) =>
+            route.fulfill({ json: [] }),
+        )
+        let signups = 0
+        let rollbacks = 0
+        let emails = 0
+        await page.route("**/accounts:signUp?*", (route) => {
+            signups++
+            return route.fallback()
+        })
+        await page.route("**/accounts:delete?*", (route) => {
+            expect(route.request().postDataJSON().idToken).toBe(user.token)
+            rollbacks++
+            return route.fulfill({ json: {} })
+        })
+        await page.route("**/accounts:sendOobCode?*", (route) => {
+            emails++
+            return route.fulfill({ json: {} })
+        })
+
+        await signUp(page, user.email, "taken")
+        const form = page.getByRole("region", { name: "create account" })
+        await expect(form.getByRole("alert")).toHaveText(
+            "Username is already taken",
+        )
+        await expect(page).toHaveURL(/\/login$/)
+        expect(signups).toBe(timing === "before" ? 0 : 1)
+        expect(rollbacks).toBe(signups)
+        expect(emails).toBe(0)
+
+        await form
+            .getByLabel("username", { exact: true })
+            .fill(user.profile.username)
+        await form.getByRole("button", { name: "create account" }).click()
+        await expect(page).toHaveURL(/\/account$/)
+        await expect.poll(() => emails).toBe(1)
     })
-    await page.route("**/api/solves", (route) => route.fulfill({ json: [] }))
-    await signUp(page, user.email, "taken")
-    await expect(page.getByRole("alert")).toHaveText(
-        "Username is already taken",
-    )
-    await page
-        .getByLabel("username", { exact: true })
-        .fill(user.profile.username)
-    await page.getByRole("button", { name: "finish setup" }).click()
-    await expect(page).toHaveURL(/\/account$/)
-})
+}

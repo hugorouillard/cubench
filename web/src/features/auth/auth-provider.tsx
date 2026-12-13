@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import type { User } from "firebase/auth"
 import { type ReactNode, useEffect, useRef, useState } from "react"
+import { ApiError } from "../../lib/api-client"
 import { getFirebaseAuth } from "../../lib/firebase-client"
 import * as profileApi from "./api/profile"
 import { authError } from "./auth-error"
@@ -68,6 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         staleTime: Infinity,
     })
     const error = firebase.error ?? profile.error
+    // Keep the signup form mounted until registration finishes.
     const session: AuthSession = error
         ? {
               phase: "error",
@@ -75,7 +77,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           }
         : user === undefined
           ? { phase: "checking" }
-          : !user
+          : !user || pending === "register"
             ? { phase: "guest" }
             : (profile.data ?? { phase: "checking" })
 
@@ -126,6 +128,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     ),
                 register: (email, password, username) =>
                     run("register", async () => {
+                        await profileApi.checkUsername(username)
                         const target = await firebaseAuth.register(
                             email,
                             password,
@@ -133,7 +136,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                         try {
                             await saveProfile(target, username)
                         } catch (issue) {
-                            // Firebase already signed them in; retry only the username.
+                            // Someone can claim the name after the availability check.
+                            if (
+                                issue instanceof ApiError &&
+                                issue.status === 409 &&
+                                auth?.currentUser === target
+                            ) {
+                                const deleted = await target.delete().then(
+                                    () => true,
+                                    () => false,
+                                )
+                                if (deleted) throw issue
+                            }
+                            // If Firebase still has a sign-in, retry only the username.
                             if (auth?.currentUser === target) {
                                 client.setQueryData<AuthSession>(
                                     profileKey(target.uid),
@@ -143,7 +158,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                                     }),
                                 )
                             }
+                            return
                         }
+                        // Only email a user once their profile is created; delivery doesn't block signup.
+                        void firebaseAuth
+                            .sendEmailVerification(target)
+                            .catch(() => {})
                     }),
                 createProfile: (username) =>
                     run("profile", () => saveProfile(currentUser(), username)),

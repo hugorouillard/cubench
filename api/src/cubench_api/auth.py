@@ -26,7 +26,7 @@ class Account(BaseModel):
     created_at: datetime
 
 
-class CreateProfile(BaseModel):
+class UsernameChoice(BaseModel):
     username: str = Field(min_length=3, max_length=32, pattern=r"^[a-zA-Z0-9_-]+$")
 
     @field_validator("username", mode="before")
@@ -98,8 +98,19 @@ def get_profile(response: Response, uid: IdentityDependency) -> Account | None:
         return _get_account(connection, uid)
 
 
+@router.post("/username-availability", status_code=status.HTTP_204_NO_CONTENT)
+def check_username(payload: UsernameChoice) -> Response:
+    with connect() as connection:
+        taken = connection.execute(
+            "SELECT 1 FROM accounts WHERE username = ?", (payload.username,)
+        ).fetchone()
+    if taken is not None:
+        raise HTTPException(409, "Username is already taken")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post("/profile", response_model=Account, status_code=status.HTTP_201_CREATED)
-def create_profile(payload: CreateProfile, uid: IdentityDependency) -> Account:
+def create_profile(payload: UsernameChoice, uid: IdentityDependency) -> Account:
     with connect() as connection:
         # Serialize provisioning so two requests from the same user get the same profile.
         connection.execute("BEGIN IMMEDIATE")

@@ -40,6 +40,19 @@ def test_usernames_are_case_insensitive(client: TestClient) -> None:
     assert client.post("/api/auth/profile", json={"username": "another"}).status_code == 201
 
 
+def test_username_availability_before_sign_in(account_client: TestClient) -> None:
+    account_client.headers.pop("Authorization")
+    check = "/api/auth/username-availability"
+
+    taken = account_client.post(check, json={"username": " User-A "})
+    assert taken.status_code == 409
+    assert taken.json() == {"detail": "Username is already taken"}
+    assert account_client.post(check, json={"username": "another"}).status_code == 204
+    assert account_client.post(check, json={"username": "bad name"}).status_code == 422
+    with connect() as connection:
+        assert connection.execute("SELECT count(*) FROM accounts").fetchone()[0] == 1
+
+
 @pytest.mark.parametrize("provider", ["google.com", "github.com"])
 def test_linked_provider_resolves_the_same_profile(
     account_client: TestClient, verify_token: dict, provider: str
