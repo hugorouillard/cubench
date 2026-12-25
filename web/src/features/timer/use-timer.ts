@@ -81,7 +81,8 @@ export function useTimer(
             if (
                 event.code !== "Space" ||
                 event.repeat ||
-                isTypingTarget(event.target)
+                isTypingTarget(event.target) ||
+                document.querySelector("dialog:modal")
             )
                 return
             event.preventDefault()
