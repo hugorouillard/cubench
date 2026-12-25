@@ -295,6 +295,7 @@ export const AuthPage = () => {
     const [error, setError] = useState("")
     return (
         <main className="mx-auto flex w-full max-w-4xl flex-col items-center justify-around gap-10 self-center py-6 text-sm md:flex-row md:items-start">
+            <h1 className="sr-only">Account access</h1>
             {session.phase === "error" ? (
                 <section className="w-full max-w-xs">
                     <p className="text-error" role="alert">

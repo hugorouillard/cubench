@@ -33,19 +33,22 @@ export const RecentSolves = ({
                 </p>
             ) : (
                 <>
-                    <div className="overflow-x-auto">
+                    <div className="relative overflow-x-auto">
                         <table className="w-full text-left text-sm whitespace-nowrap">
                             <thead>
                                 <tr className="*:px-2 *:py-3 *:font-normal">
-                                    <th
-                                        scope="col"
-                                        aria-label="personal best"
-                                    />
+                                    <th scope="col">
+                                        <span className="sr-only">
+                                            personal best
+                                        </span>
+                                    </th>
                                     <th scope="col">result</th>
                                     <th scope="col">penalty</th>
                                     <th scope="col">scramble</th>
                                     <th scope="col">date</th>
-                                    <th scope="col" aria-label="actions" />
+                                    <th scope="col">
+                                        <span className="sr-only">actions</span>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
