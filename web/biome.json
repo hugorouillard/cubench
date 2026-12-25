@@ -15,6 +15,7 @@
         "enabled": true,
         "useEditorconfig": true
     },
+    "css": { "parser": { "tailwindDirectives": true } },
     "javascript": {
         "formatter": {
             "semicolons": "asNeeded"

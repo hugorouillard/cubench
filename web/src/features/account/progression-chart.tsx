@@ -5,9 +5,9 @@ import { useMemo, useState } from "react"
 import { Line } from "react-chartjs-2"
 import {
     formatTimeAxisTick,
-    getChartColors,
     getLineChartOptions,
     getTooltipOptions,
+    useChartColors,
 } from "../../lib/charts"
 import { chronologicalSolves, completedDuration } from "../../lib/solves/stats"
 import { formatTime } from "../../lib/solves/time"
@@ -90,7 +90,7 @@ export const AccountProgression = ({ solves }: { solves: Solve[] }) => {
         firstPb != null && currentPb != null && timeSolving > 0
             ? (firstPb - currentPb) / 1000 / (timeSolving / 3_600_000)
             : null
-    const colors = getChartColors()
+    const colors = useChartColors()
     const baseOptions = getLineChartOptions()
     const visibleAverages = AVERAGE_SERIES.filter(({ key }) => visible[key])
     const averageColors = Object.fromEntries(

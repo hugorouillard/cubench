@@ -105,11 +105,18 @@ export const Footer = () => {
                         aria-hidden="true"
                     />
                     <span className="sr-only">Theme</span>
-                    <select disabled defaultValue="catppuccin-mocha">
+                    <select
+                        defaultValue={document.documentElement.dataset.theme}
+                        onChange={(event) => {
+                            document.documentElement.dataset.theme =
+                                event.target.value
+                        }}
+                    >
                         <option value="catppuccin-mocha">
                             catppuccin / mocha
                         </option>
                         <option value="serika-dark">serika dark</option>
+                        <option value="original">original</option>
                     </select>
                 </label>
                 <a

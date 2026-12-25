@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process"
+import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
@@ -16,7 +17,7 @@ function appVersion(): string {
 
 // https://vite.dev/config/
 export default defineConfig({
-    plugins: [react()],
+    plugins: [react(), tailwindcss()],
     define: {
         __CUBENCH_VERSION__: JSON.stringify(appVersion()),
     },

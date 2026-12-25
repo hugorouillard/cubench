@@ -2,9 +2,9 @@ import type { ChartData, ChartOptions } from "chart.js"
 import { Line } from "react-chartjs-2"
 import {
     formatTimeAxisTick,
-    getChartColors,
     getLineChartOptions,
     getTooltipOptions,
+    useChartColors,
 } from "../../lib/charts"
 import { buildSessionHistory } from "../../lib/solves/stats"
 import { formatTime } from "../../lib/solves/time"
@@ -16,7 +16,7 @@ type SessionChartProps = {
 
 export const SessionChart = ({ solves }: SessionChartProps) => {
     const history = buildSessionHistory(solves)
-    const colors = getChartColors()
+    const colors = useChartColors()
     const baseOptions = getLineChartOptions()
     const compactPoints = history.length > 50
     const data: ChartData<"line", (number | null)[], string> = {
