@@ -20,12 +20,16 @@ const SignedInDashboard = ({
     const { pending, onPenalty, onDelete } = usePracticeSession()
     if (history.isError)
         return (
-            <p role="alert">
+            <p className="text-sm text-error" role="alert">
                 Could not load solve history: {history.error.message}
             </p>
         )
     if (history.isPending)
-        return <p role="status">loading account history...</p>
+        return (
+            <p className="text-sm text-muted" role="status">
+                loading account history...
+            </p>
+        )
     return (
         <AccountDashboard
             uid={uid}
@@ -40,7 +44,7 @@ const SignedInDashboard = ({
 export const AccountRoute = () => {
     const { session } = useAuth()
     return session.phase === "ready" ? (
-        <main className="account-page page-width">
+        <main className="grid grid-cols-1 content-start gap-8 pb-12">
             <VerificationNotice />
             <SignedInDashboard uid={session.uid} account={session.account} />
             <SignInMethods />

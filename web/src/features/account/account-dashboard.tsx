@@ -9,7 +9,6 @@ import { DailyActivityChart } from "./daily-activity-chart"
 import { localDateKey } from "./local-calendar"
 import { PersonalBests } from "./personal-bests"
 import { RecentSolves } from "./recent-solves"
-import "./account-dashboard.css"
 
 const AccountProgression = lazy(() =>
     import("./progression-chart").then((module) => ({
@@ -62,7 +61,10 @@ export const AccountDashboard = ({
             />
             <Suspense
                 fallback={
-                    <p className="account-progression-loading" role="status">
+                    <p
+                        className="grid h-96 place-items-center text-muted"
+                        role="status"
+                    >
                         loading progression...
                     </p>
                 }

@@ -22,40 +22,39 @@ export const RecentSolves = ({
     const [limit, setLimit] = useState(PAGE_SIZE)
     const bestIds = useMemo(() => personalBestIds(solves), [solves])
     return (
-        <section
-            className="account-recent"
-            aria-labelledby="account-recent-title"
-        >
-            <h2 id="account-recent-title">recent solves</h2>
+        <section className="text-muted" aria-labelledby="account-recent-title">
+            <h2 className="mb-4" id="account-recent-title">
+                recent solves
+            </h2>
             {solves.length === 0 ? (
-                <p className="account-recent-empty">
+                <p className="py-12 text-center text-sm">
                     No solves yet. Your results will appear here after your
                     first solve.
                 </p>
             ) : (
                 <>
-                    <div className="account-recent-scroll">
-                        <table className="account-recent-table">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm whitespace-nowrap">
                             <thead>
-                                <tr>
-                                    <th scope="col">
-                                        <span className="sr-only">
-                                            personal best
-                                        </span>
-                                    </th>
+                                <tr className="*:px-2 *:py-3 *:font-normal">
+                                    <th
+                                        scope="col"
+                                        aria-label="personal best"
+                                    />
                                     <th scope="col">result</th>
                                     <th scope="col">penalty</th>
                                     <th scope="col">scramble</th>
                                     <th scope="col">date</th>
-                                    <th scope="col">
-                                        <span className="sr-only">actions</span>
-                                    </th>
+                                    <th scope="col" aria-label="actions" />
                                 </tr>
                             </thead>
                             <tbody>
                                 {solves.slice(0, limit).map((solve) => (
-                                    <tr key={solve.id}>
-                                        <td className="account-recent-pb">
+                                    <tr
+                                        key={solve.id}
+                                        className="border-t border-surface hover:bg-surface *:px-2 *:py-3"
+                                    >
+                                        <td className="w-8 text-accent">
                                             {bestIds.has(solve.id) && (
                                                 <FontAwesomeIcon
                                                     icon={faCrown}
@@ -64,7 +63,7 @@ export const RecentSolves = ({
                                                 />
                                             )}
                                         </td>
-                                        <td className="account-recent-result">
+                                        <td className="text-lg text-ink">
                                             {formatTime(
                                                 solve.duration_ms,
                                                 solve.penalty,
@@ -77,10 +76,14 @@ export const RecentSolves = ({
                                                   ? "DNF"
                                                   : "—"}
                                         </td>
-                                        <td className="account-recent-scramble">
-                                            <details>
-                                                <summary>view scramble</summary>
-                                                <span>{solve.scramble}</span>
+                                        <td>
+                                            <details className="open:min-w-48">
+                                                <summary className="w-fit hover:text-ink">
+                                                    view scramble
+                                                </summary>
+                                                <p className="mt-2 max-w-xs whitespace-normal text-ink">
+                                                    {solve.scramble}
+                                                </p>
                                             </details>
                                         </td>
                                         <td>
@@ -88,7 +91,7 @@ export const RecentSolves = ({
                                                 {formatAccountDate(
                                                     solve.recorded_at,
                                                 )}
-                                                <small>
+                                                <small className="block text-xs">
                                                     {new Date(
                                                         solve.recorded_at,
                                                     ).toLocaleTimeString(
@@ -101,8 +104,8 @@ export const RecentSolves = ({
                                                 </small>
                                             </time>
                                         </td>
-                                        <td className="account-recent-actions">
-                                            <div>
+                                        <td>
+                                            <div className="flex justify-end gap-1">
                                                 <SolveActions
                                                     solve={solve}
                                                     label={`${formatTime(solve.duration_ms)} solve`}
@@ -117,7 +120,7 @@ export const RecentSolves = ({
                     </div>
                     {limit < solves.length && (
                         <button
-                            className="account-load-more"
+                            className="mt-4 w-full rounded-lg bg-surface p-3 text-sm hover:bg-ink hover:text-page"
                             type="button"
                             onClick={() => setLimit(limit + PAGE_SIZE)}
                         >

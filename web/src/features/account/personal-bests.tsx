@@ -41,29 +41,27 @@ export const PersonalBests = ({
 
     return (
         <section
-            className="account-bests"
+            className="grid grid-cols-2 gap-5 rounded-lg bg-surface p-5 text-center text-xs text-muted md:grid-cols-4"
             aria-labelledby="account-bests-title"
         >
             <h2 id="account-bests-title" className="sr-only">
                 Personal bests
             </h2>
-            <div className="account-bests-grid">
-                {bests.map(({ label, value, achievedAt, context }) => (
-                    <div className="account-best" key={label}>
-                        <span>{label}</span>
-                        <strong>
-                            {value === null ? "—" : formatTime(value)}
-                        </strong>
-                        {achievedAt ? (
-                            <time dateTime={achievedAt}>
-                                {formatAccountDate(achievedAt)}
-                            </time>
-                        ) : (
-                            <small>{context ?? "no result yet"}</small>
-                        )}
-                    </div>
-                ))}
-            </div>
+            {bests.map(({ label, value, achievedAt, context }) => (
+                <div className="grid gap-1" key={label}>
+                    <span>{label}</span>
+                    <span className="text-2xl text-ink md:text-3xl lg:text-4xl">
+                        {value === null ? "—" : formatTime(value)}
+                    </span>
+                    {achievedAt ? (
+                        <time dateTime={achievedAt}>
+                            {formatAccountDate(achievedAt)}
+                        </time>
+                    ) : (
+                        <span>{context ?? "no result yet"}</span>
+                    )}
+                </div>
+            ))}
         </section>
     )
 }
