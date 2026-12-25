@@ -6,16 +6,14 @@ import {
     getTooltipOptions,
     useChartColors,
 } from "../../lib/charts"
-import { buildSessionHistory } from "../../lib/solves/stats"
+import type { buildSessionHistory } from "../../lib/solves/stats"
 import { formatTime } from "../../lib/solves/time"
-import type { Solve } from "../../types"
 
 type SessionChartProps = {
-    solves: Solve[]
+    history: ReturnType<typeof buildSessionHistory>
 }
 
-export const SessionChart = ({ solves }: SessionChartProps) => {
-    const history = buildSessionHistory(solves)
+export const SessionChart = ({ history }: SessionChartProps) => {
     const colors = useChartColors()
     const baseOptions = getLineChartOptions()
     const compactPoints = history.length > 50

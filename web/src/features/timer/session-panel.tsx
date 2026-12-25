@@ -40,21 +40,12 @@ export const SessionPanel = ({
     ...actions
 }: SessionPanelProps) => {
     const [openSolveId, setOpenSolveId] = useState("")
-    const successful = solves
-        .map((solve) => ({ solve, duration: completedDuration(solve) }))
-        .filter(
-            (item): item is { solve: Solve; duration: number } =>
-                item.duration !== null,
-        )
-    const bestSolveId = successful.length
-        ? successful.reduce((best, item) =>
-              item.duration < best.duration ? item : best,
-          ).solve.id
-        : ""
-    const remaining = 3 - successful.length
-    const hasAverage = buildSessionHistory(solves).some(
-        (point) => point.ao5Ms !== null,
-    )
+    const durations = solves.map(completedDuration)
+    const completed = durations.filter((time) => time !== null)
+    const bestIndex = durations.indexOf(Math.min(...completed))
+    const remaining = 3 - completed.length
+    const history = buildSessionHistory(solves)
+    const hasAverage = history.some((point) => point.ao5Ms !== null)
 
     return (
         <aside
@@ -122,7 +113,7 @@ export const SessionPanel = ({
                                             </p>
                                         }
                                     >
-                                        <SessionChart solves={solves} />
+                                        <SessionChart history={history} />
                                     </Suspense>
                                 </div>
                             </>
@@ -155,7 +146,7 @@ export const SessionPanel = ({
                                         <span className="flex-1">
                                             <span
                                                 className={
-                                                    solve.id === bestSolveId
+                                                    index === bestIndex
                                                         ? "text-base text-accent"
                                                         : "text-base text-ink"
                                                 }
