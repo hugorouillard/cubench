@@ -89,6 +89,7 @@ export const PracticeRoute = () => {
             data-phase={phase}
             data-focused={focused || undefined}
         >
+            <h1 className="sr-only">Practice</h1>
             <section
                 className={
                     focused

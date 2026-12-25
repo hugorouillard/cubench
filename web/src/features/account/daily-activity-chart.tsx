@@ -105,6 +105,8 @@ export const DailyActivityChart = ({
                     style={{
                         gridTemplateColumns: `2.5rem repeat(${weeks.length}, minmax(0.75rem, 1.25rem))`,
                     }}
+                    // biome-ignore lint/a11y/noNoninteractiveTabindex: Arrow keys scroll the year on narrow screens.
+                    tabIndex={0}
                     role="img"
                     aria-label={`${solveCount(totalAttempts)} in ${period}. ${summary.totalActiveDays} lifetime active days, ${summary.currentStreak} day current streak, and ${summary.longestStreak} day longest streak.`}
                 >
