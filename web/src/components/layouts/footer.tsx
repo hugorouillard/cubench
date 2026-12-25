@@ -10,131 +10,73 @@ import {
     faPalette,
     faShieldAlt,
 } from "free-solid-svg-icons-v5"
-import "./footer.css"
 
 declare const __CUBENCH_VERSION__: string
 
-export const Footer = () => {
-    return (
-        <footer className="site-footer site-footer--timer page-width focus-chrome">
-            <nav className="footer-links" aria-label="Footer">
+const repo = "https://github.com/hugorouillard/cubench"
+const contact = "mailto:rouillard.hugo1@gmail.com"
+
+export const Footer = () => (
+    <footer className="flex flex-wrap items-end justify-between gap-4 text-xs text-muted group-has-data-focused:hidden">
+        <nav
+            className="grid grid-cols-3 gap-x-4 gap-y-1 sm:flex sm:flex-wrap"
+            aria-label="Footer"
+        >
+            {(
+                [
+                    ["contact", faEnvelope, contact],
+                    ["github", faCode, repo],
+                    ["discord", faDiscord],
+                    ["terms", faFileContract],
+                    [
+                        "security",
+                        faShieldAlt,
+                        `${contact}?subject=Cubench%20security`,
+                    ],
+                    ["privacy", faLock],
+                ] as const
+            ).map(([name, icon, href]) => (
                 <a
-                    className="footer-link"
-                    href="mailto:rouillard.hugo1@gmail.com"
+                    key={name}
+                    href={href}
+                    target={href === repo ? "_blank" : undefined}
+                    rel={href === repo ? "noreferrer" : undefined}
+                    aria-disabled={!href || undefined}
+                    title={href ? undefined : "Coming soon"}
+                    className="flex items-center gap-1.5 py-1 aria-disabled:cursor-default not-aria-disabled:hover:text-ink"
                 >
-                    <FontAwesomeIcon
-                        className="app-icon"
-                        icon={faEnvelope as IconDefinition}
-                        fixedWidth
-                        aria-hidden="true"
-                    />
-                    <span>contact</span>
+                    <FontAwesomeIcon icon={icon as IconDefinition} fixedWidth />
+                    {name}
                 </a>
-                <a
-                    className="footer-link"
-                    href="https://github.com/hugorouillard/cubench"
-                    target="_blank"
-                    rel="noreferrer"
+            ))}
+        </nav>
+        <div className="flex flex-wrap gap-x-4">
+            <label className="flex items-center gap-1.5 hover:text-ink">
+                <FontAwesomeIcon icon={faPalette as IconDefinition} />
+                <select
+                    aria-label="Theme"
+                    className="appearance-none bg-page py-1"
+                    defaultValue={document.documentElement.dataset.theme}
+                    onChange={(event) => {
+                        document.documentElement.dataset.theme =
+                            event.target.value
+                    }}
                 >
-                    <FontAwesomeIcon
-                        className="app-icon"
-                        icon={faCode as IconDefinition}
-                        fixedWidth
-                        aria-hidden="true"
-                    />
-                    <span>github</span>
-                </a>
-                <span
-                    className="footer-link"
-                    aria-disabled="true"
-                    title="Coming soon"
-                >
-                    <FontAwesomeIcon
-                        className="app-icon"
-                        icon={faDiscord as IconDefinition}
-                        fixedWidth
-                        aria-hidden="true"
-                    />
-                    <span>discord</span>
-                </span>
-                <span
-                    className="footer-link"
-                    aria-disabled="true"
-                    title="Coming soon"
-                >
-                    <FontAwesomeIcon
-                        className="app-icon"
-                        icon={faFileContract as IconDefinition}
-                        fixedWidth
-                        aria-hidden="true"
-                    />
-                    <span>terms</span>
-                </span>
-                <a
-                    className="footer-link"
-                    href="mailto:rouillard.hugo1@gmail.com?subject=Cubench%20security"
-                >
-                    <FontAwesomeIcon
-                        className="app-icon"
-                        icon={faShieldAlt as IconDefinition}
-                        fixedWidth
-                        aria-hidden="true"
-                    />
-                    <span>security</span>
-                </a>
-                <span
-                    className="footer-link"
-                    aria-disabled="true"
-                    title="Coming soon"
-                >
-                    <FontAwesomeIcon
-                        className="app-icon"
-                        icon={faLock as IconDefinition}
-                        fixedWidth
-                        aria-hidden="true"
-                    />
-                    <span>privacy</span>
-                </span>
-            </nav>
-            <div className="footer-controls">
-                <label className="footer-theme" title="Theme">
-                    <FontAwesomeIcon
-                        className="app-icon"
-                        icon={faPalette as IconDefinition}
-                        fixedWidth
-                        aria-hidden="true"
-                    />
-                    <span className="sr-only">Theme</span>
-                    <select
-                        defaultValue={document.documentElement.dataset.theme}
-                        onChange={(event) => {
-                            document.documentElement.dataset.theme =
-                                event.target.value
-                        }}
-                    >
-                        <option value="catppuccin-mocha">
-                            catppuccin / mocha
-                        </option>
-                        <option value="serika-dark">serika dark</option>
-                        <option value="original">original</option>
-                    </select>
-                </label>
-                <a
-                    className="footer-version"
-                    href="https://github.com/hugorouillard/cubench/commits/master"
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Cubench version ${__CUBENCH_VERSION__}`}
-                >
-                    <FontAwesomeIcon
-                        className="app-icon"
-                        icon={faCodeBranch as IconDefinition}
-                        fixedWidth
-                        aria-hidden="true"
-                    />
-                    <span>{__CUBENCH_VERSION__}</span>
-                </a>
-            </div>
-        </footer>
-    )
-}
+                    <option value="catppuccin-mocha">catppuccin / mocha</option>
+                    <option value="serika-dark">serika dark</option>
+                    <option value="original">original</option>
+                </select>
+            </label>
+            <a
+                className="flex items-center gap-1.5 py-1 hover:text-ink"
+                href={`${repo}/commits/master`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Cubench version ${__CUBENCH_VERSION__}`}
+            >
+                <FontAwesomeIcon icon={faCodeBranch as IconDefinition} />
+                {__CUBENCH_VERSION__}
+            </a>
+        </div>
+    </footer>
+)

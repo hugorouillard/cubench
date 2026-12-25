@@ -3,7 +3,6 @@ import { faArrowRightFromBracket } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faChartLine, faGlobeAmericas, faUser } from "free-solid-svg-icons-v5"
 import { useCallback, useEffect, useRef, useState } from "react"
-import "./account-menu.css"
 import { Link, useNavigate } from "react-router"
 import { ErrorNotification } from "../../components/ui/error-notification"
 import type { Account } from "../../types"
@@ -71,7 +70,7 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
 
     return (
         <nav
-            className="account-nav"
+            className="relative ml-auto"
             aria-label="Account"
             ref={menuRef}
             onPointerEnter={(event) => {
@@ -108,7 +107,7 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
             }}
         >
             <button
-                className="account-identity"
+                className="flex h-10 min-w-10 items-center justify-center gap-2 px-2 text-account hover:text-ink aria-expanded:text-ink"
                 ref={buttonRef}
                 type="button"
                 onPointerDown={(event) => {
@@ -129,12 +128,13 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
                 title="Account"
             >
                 <FontAwesomeIcon
-                    className="app-icon"
                     icon={faUser as IconDefinition}
                     fixedWidth
                     aria-hidden="true"
                 />
-                <span className="account-name">{account.display_name}</span>
+                <span className="hidden max-w-40 truncate text-xs md:block">
+                    {account.display_name}
+                </span>
             </button>
             {error && (
                 <ErrorNotification
@@ -144,13 +144,17 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
             )}
             {open && (
                 <div
-                    className="account-menu"
+                    className="absolute top-full right-0 w-max pt-2"
                     id="account-menu"
                     role="group"
                     aria-label="Account actions"
                 >
-                    <div className="account-menu-content">
-                        <Link to="/account" onClick={dismissMenu}>
+                    <div className="grid rounded-lg bg-surface text-xs ring-4 ring-page *:flex *:items-center *:gap-2 *:rounded-lg *:px-4 *:py-3">
+                        <Link
+                            className="hover:bg-ink hover:text-page"
+                            to="/account"
+                            onClick={dismissMenu}
+                        >
                             <FontAwesomeIcon
                                 icon={faChartLine as IconDefinition}
                                 fixedWidth
@@ -160,6 +164,7 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
                         </Link>
                         <button
                             type="button"
+                            className="text-muted"
                             aria-disabled="true"
                             title="Public profile (coming soon)"
                         >
@@ -172,6 +177,7 @@ export const AccountMenu = ({ account }: AccountMenuProps) => {
                         </button>
                         <button
                             type="button"
+                            className="enabled:hover:bg-ink enabled:hover:text-page"
                             disabled={pending === "logout"}
                             onClick={() => void signOut()}
                         >
