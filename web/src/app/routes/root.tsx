@@ -2,7 +2,8 @@ import type { IconDefinition } from "@fortawesome/fontawesome-svg-core"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faUser } from "free-regular-svg-icons-v5"
 import { Navigate, NavLink, Outlet, useMatch } from "react-router"
-import { AppLayout } from "../../components/layouts/app-layout"
+import { Footer } from "../../components/layouts/footer"
+import { Header } from "../../components/layouts/header"
 import { ErrorNotification } from "../../components/ui/error-notification"
 import { AccountMenu } from "../../features/auth/account-menu"
 import { useAuth } from "../../features/auth/use-auth"
@@ -38,29 +39,28 @@ const AppRoot = () => {
     const loginLabel =
         session.phase === "onboarding" ? "Finish account setup" : "Sign In"
     return (
-        <AppLayout
-            accountNav={
-                account ? (
+        <div className="group mx-auto grid min-h-svh max-w-384 grid-cols-1 grid-rows-[auto_1fr_auto] gap-5 p-4 sm:px-8 sm:py-6">
+            <Header>
+                {account ? (
                     <AccountMenu account={account} />
                 ) : (
                     <NavLink
                         to="/login"
-                        data-nav-item="login"
+                        className="ml-auto grid size-10 place-items-center text-login hover:text-ink"
                         aria-label={loginLabel}
                         title={loginLabel}
                     >
-                        <FontAwesomeIcon
-                            className="app-icon"
-                            icon={faUser as IconDefinition}
-                            fixedWidth
-                            aria-hidden="true"
-                        />
+                        <FontAwesomeIcon icon={faUser as IconDefinition} />
                     </NavLink>
-                )
-            }
-        >
+                )}
+            </Header>
             {session.phase === "checking" ? (
-                <p role="status">checking account...</p>
+                <p
+                    className="place-self-center text-sm text-muted"
+                    role="status"
+                >
+                    checking account...
+                </p>
             ) : session.phase === "onboarding" || session.phase === "error" ? (
                 login ? (
                     <Outlet />
@@ -73,7 +73,8 @@ const AppRoot = () => {
                     identity={identity}
                 />
             )}
-        </AppLayout>
+            <Footer />
+        </div>
     )
 }
 

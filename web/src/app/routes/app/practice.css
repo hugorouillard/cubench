@@ -13,7 +13,14 @@
     align-items: center;
 }
 
+.practice-view[data-focused] .focus-chrome {
+    display: none;
+}
+
 .practice-workspace {
+    --session-panel-width: clamp(21rem, calc(22vw + 3.5rem), 24.5rem);
+    --workspace-height: clamp(33rem, calc(100svh - 10rem), 49rem);
+    --workspace-gap: clamp(1.25rem, 3vw, 3rem);
     position: relative;
     height: var(--workspace-height);
     min-height: 0;
