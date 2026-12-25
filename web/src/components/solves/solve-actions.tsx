@@ -22,6 +22,7 @@ export const SolveActions = ({
             return (
                 <button
                     key={penalty}
+                    className="size-8 rounded text-xs enabled:hover:bg-accent enabled:hover:text-page aria-pressed:bg-accent aria-pressed:text-page"
                     type="button"
                     disabled={disabled}
                     aria-pressed={solve.penalty === penalty}
@@ -33,7 +34,7 @@ export const SolveActions = ({
             )
         })}
         <button
-            className="is-delete"
+            className="size-8 rounded text-xs enabled:hover:bg-error enabled:hover:text-page"
             type="button"
             disabled={disabled}
             aria-label={`Delete ${label}`}
@@ -46,11 +47,7 @@ export const SolveActions = ({
                     onDelete(solve)
             }}
         >
-            <FontAwesomeIcon
-                icon={faTrashCan}
-                className="app-icon"
-                aria-hidden="true"
-            />
+            <FontAwesomeIcon icon={faTrashCan} />
         </button>
     </>
 )

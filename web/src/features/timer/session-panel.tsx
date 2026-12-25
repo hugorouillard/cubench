@@ -8,7 +8,6 @@ import {
 import { buildSessionHistory, completedDuration } from "../../lib/solves/stats"
 import { formatTime } from "../../lib/solves/time"
 import type { Solve } from "../../types"
-import "./session-panel.css"
 
 const SessionChart = lazy(() =>
     import("./session-chart").then((module) => ({
@@ -52,153 +51,148 @@ export const SessionPanel = ({
               item.duration < best.duration ? item : best,
           ).solve.id
         : ""
-    const hasTrend = successful.length >= 3
+    const remaining = 3 - successful.length
     const hasAverage = buildSessionHistory(solves).some(
         (point) => point.ao5Ms !== null,
     )
 
     return (
         <aside
-            className="session-panel focus-chrome"
+            className="session-panel focus-chrome flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface text-xs text-muted"
             aria-labelledby="session-panel-title"
         >
-            <header className="session-panel-header">
-                <h2 id="session-panel-title">history</h2>
-                <div className="session-panel-summary">
-                    <strong
-                        title={`${solves.length} ${solves.length === 1 ? "solve" : "solves"}`}
-                    >
-                        {solves.length}
-                    </strong>
-                    <button
-                        type="button"
-                        disabled={actions.disabled || solves.length === 0}
-                        onClick={onClear}
-                        aria-label="Clear times"
-                        title="Clear times"
-                    >
-                        <FontAwesomeIcon
-                            className="app-icon"
-                            icon={faTrashCan}
-                            fixedWidth
-                            aria-hidden="true"
-                        />
-                    </button>
-                </div>
+            <header className="flex items-center gap-2 py-3 pr-3 pl-4">
+                <h2 className="mr-auto text-sm" id="session-panel-title">
+                    history
+                </h2>
+                <span
+                    title={`${solves.length} ${solves.length === 1 ? "solve" : "solves"}`}
+                >
+                    {solves.length}
+                </span>
+                <button
+                    className="size-8 rounded enabled:hover:bg-error enabled:hover:text-page"
+                    type="button"
+                    disabled={actions.disabled || solves.length === 0}
+                    onClick={onClear}
+                    aria-label="Clear times"
+                    title="Clear times"
+                >
+                    <FontAwesomeIcon icon={faTrashCan} />
+                </button>
             </header>
-
             {solves.length === 0 ? (
-                <div className="session-panel-empty">
-                    {historyStatus ? (
-                        <p role="status">{historyStatus}</p>
-                    ) : (
-                        <p>your solves will appear here.</p>
-                    )}
-                </div>
+                <p className="m-auto p-6 text-center" role="status">
+                    {historyStatus ?? "your solves will appear here."}
+                </p>
             ) : (
                 <>
-                    <div
-                        className={`session-chart-region${hasTrend ? "" : " is-pending"}`}
-                    >
-                        {hasTrend ? (
+                    <div className="border-t border-line p-4">
+                        {remaining > 0 ? (
+                            <div className="flex justify-between">
+                                <span className="text-ink">trend</span>
+                                <p>
+                                    {remaining} more{" "}
+                                    {remaining === 1 ? "solve" : "solves"} to
+                                    draw
+                                </p>
+                            </div>
+                        ) : (
                             <>
                                 <div
-                                    className="session-chart-legend"
+                                    className="flex items-center justify-end gap-2"
                                     aria-hidden="true"
                                 >
-                                    <span>
-                                        <i className="is-single" />
-                                        single
-                                    </span>
+                                    <i className="h-0.5 w-4 bg-accent" /> single
                                     {hasAverage && (
-                                        <span>
-                                            <i className="is-average" />
+                                        <>
+                                            <i className="ml-2 h-0.5 w-4 bg-ink" />{" "}
                                             ao5
-                                        </span>
+                                        </>
                                     )}
                                 </div>
-                                <div className="session-chart">
+                                <div className="relative h-32 sm:h-40">
                                     <Suspense
                                         fallback={
-                                            <div className="session-chart-loading">
+                                            <p
+                                                role="status"
+                                                className="grid h-full place-items-center"
+                                            >
                                                 loading graph...
-                                            </div>
+                                            </p>
                                         }
                                     >
                                         <SessionChart solves={solves} />
                                     </Suspense>
                                 </div>
                             </>
-                        ) : (
-                            <div className="session-chart-pending">
-                                <span>trend</span>
-                                <p>
-                                    {3 - successful.length} more{" "}
-                                    {3 - successful.length === 1
-                                        ? "solve"
-                                        : "solves"}{" "}
-                                    to draw
-                                </p>
-                            </div>
                         )}
                     </div>
-
-                    <ol className="session-solve-list">
+                    <ol className="overflow-y-auto overscroll-contain">
                         {solves.map((solve, index) => {
-                            const solveNumber = solves.length - index
-                            const isBest = solve.id === bestSolveId
-                            const rawTime = formatTime(solve.duration_ms)
-                            const result = formatTime(
-                                solve.duration_ms,
-                                solve.penalty,
-                            )
+                            const number = solves.length - index
+                            const expanded = openSolveId === solve.id
                             return (
                                 <li
-                                    className={`${index === 0 ? "is-latest " : ""}${isBest ? "is-best " : ""}${openSolveId === solve.id ? "is-actions-visible" : ""}`.trim()}
                                     key={solve.id}
+                                    className="group/solve relative border-t border-l-2 border-t-line border-l-transparent first:border-l-accent first:bg-accent/5 hover:bg-page"
                                 >
                                     <button
-                                        className="session-solve-summary"
+                                        className="flex w-full items-center gap-2 px-4 py-3 text-left focus-visible:-outline-offset-2"
                                         type="button"
                                         onClick={() =>
-                                            setOpenSolveId((current) =>
-                                                current === solve.id
-                                                    ? ""
-                                                    : solve.id,
+                                            setOpenSolveId(
+                                                expanded ? "" : solve.id,
                                             )
                                         }
-                                        aria-expanded={openSolveId === solve.id}
+                                        aria-expanded={expanded}
                                         aria-controls={`solve-actions-${solve.id}`}
-                                        title={`Show actions for solve ${solveNumber}`}
+                                        title={`Show actions for solve ${number}`}
                                     >
-                                        <span className="session-solve-number">
-                                            #{solveNumber}
+                                        <span className="min-w-8">
+                                            #{number}
                                         </span>
-                                        <span className="session-solve-result">
-                                            <strong>{result}</strong>
+                                        <span className="flex-1">
+                                            <span
+                                                className={
+                                                    solve.id === bestSolveId
+                                                        ? "text-base text-accent"
+                                                        : "text-base text-ink"
+                                                }
+                                            >
+                                                {formatTime(
+                                                    solve.duration_ms,
+                                                    solve.penalty,
+                                                )}
+                                            </span>
                                             {solve.penalty !== "none" && (
-                                                <small>
-                                                    {solve.penalty === "plus2"
-                                                        ? "+2 · "
-                                                        : ""}
-                                                    raw {rawTime}
-                                                </small>
+                                                <span className="block">
+                                                    {solve.penalty ===
+                                                        "plus2" && "+2 · "}
+                                                    raw{" "}
+                                                    {formatTime(
+                                                        solve.duration_ms,
+                                                    )}
+                                                </span>
                                             )}
                                         </span>
-                                        <time dateTime={solve.recorded_at}>
+                                        <time
+                                            className="w-24 text-right group-hover/solve:opacity-0 group-focus-within/solve:opacity-0 group-has-aria-expanded/solve:opacity-0"
+                                            dateTime={solve.recorded_at}
+                                        >
                                             {formatSolveDate(solve.recorded_at)}
                                         </time>
                                     </button>
                                     <div
-                                        className="session-solve-actions"
+                                        className="invisible absolute inset-y-0 right-2 flex items-center gap-1 group-hover/solve:visible group-focus-within/solve:visible group-has-aria-expanded/solve:visible"
                                         role="group"
                                         id={`solve-actions-${solve.id}`}
-                                        aria-label={`Actions for solve ${solveNumber}`}
+                                        aria-label={`Actions for solve ${number}`}
                                     >
                                         <SolveActions
                                             {...actions}
                                             solve={solve}
-                                            label={`solve ${solveNumber}`}
+                                            label={`solve ${number}`}
                                         />
                                     </div>
                                 </li>

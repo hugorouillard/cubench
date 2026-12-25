@@ -61,10 +61,11 @@ describe("SessionPanel", () => {
         fireEvent.click(summary)
 
         expect(summary.getAttribute("aria-expanded")).toBe("true")
-        expect(
-            screen.getByLabelText("Actions for solve 2").parentElement
-                ?.className,
-        ).toContain("is-actions-visible")
+        expect(summary.getAttribute("aria-controls")).toBe(
+            screen.getByRole("group", { name: "Actions for solve 2" }).id,
+        )
+        fireEvent.click(screen.getByLabelText("Toggle +2 penalty for solve 2"))
+        expect(defaultProps.onPenalty).toHaveBeenCalledWith(solves[0], "plus2")
     })
 
     it("waits for enough solves before drawing a trend", async () => {
