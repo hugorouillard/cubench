@@ -3,7 +3,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useState } from "react"
 import { authError } from "./auth-error"
 import { useAuth } from "./use-auth"
-import "./auth-page.css"
 
 export const VerificationNotice = () => {
     const { email, emailVerified, pending, resendVerification } = useAuth()
@@ -25,18 +24,19 @@ export const VerificationNotice = () => {
 
     return (
         <section
-            className="verification-notice"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-lg border-2 border-surface p-4 text-sm"
             aria-label="Email verification"
         >
-            <p>
+            <p className="flex items-center gap-3">
                 <FontAwesomeIcon
+                    className="shrink-0 text-xl text-muted"
                     icon={faTriangleExclamation}
                     aria-hidden="true"
                 />
                 Your email address is still not verified
             </p>
             <button
-                className="auth-secondary"
+                className="rounded-lg bg-surface px-3 py-2 enabled:hover:text-accent"
                 type="button"
                 disabled={pending !== null}
                 onClick={() => void resend()}
@@ -45,7 +45,11 @@ export const VerificationNotice = () => {
             </button>
             {feedback && (
                 <div
-                    className={feedback.error ? "auth-error" : "auth-message"}
+                    className={
+                        feedback.error
+                            ? "basis-full text-error"
+                            : "basis-full text-muted"
+                    }
                     role={feedback.error ? "alert" : "status"}
                 >
                     {feedback.message}

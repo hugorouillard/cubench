@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from "react"
 import { authError } from "./auth-error"
+import { AuthField } from "./auth-field"
 import { useAuth } from "./use-auth"
-import "./auth-page.css"
 
 const providers = [
     { id: "google.com", name: "Google" },
@@ -50,14 +50,14 @@ export const SignInMethods = () => {
 
     return (
         <section
-            className="sign-in-methods"
+            className="grid gap-3 text-sm text-muted"
             aria-labelledby="sign-in-methods-title"
         >
-            <h2 id="sign-in-methods-title">sign-in methods</h2>
-            <p className="auth-message">
-                Each linked method opens this account and its solves.
-            </p>
-            <ul>
+            <h2 id="sign-in-methods-title" className="text-base text-ink">
+                sign-in methods
+            </h2>
+            <p>Each linked method opens this account and its solves.</p>
+            <ul className="grid max-w-md gap-2 *:flex *:min-h-9 *:flex-wrap *:items-center *:justify-between *:gap-2">
                 {providers.map(({ id, name }) => (
                     <li key={id}>
                         <span>{name}</span>
@@ -65,7 +65,7 @@ export const SignInMethods = () => {
                             <span>linked</span>
                         ) : (
                             <button
-                                className="auth-secondary"
+                                className="rounded-lg bg-surface px-3 py-2 text-ink enabled:hover:text-accent"
                                 type="button"
                                 disabled={pending !== null}
                                 onClick={() =>
@@ -85,7 +85,7 @@ export const SignInMethods = () => {
                         <span>linked</span>
                     ) : email && emailVerified ? (
                         <button
-                            className="auth-secondary"
+                            className="rounded-lg bg-surface px-3 py-2 text-ink enabled:hover:text-accent"
                             type="button"
                             disabled={pending !== null}
                             aria-expanded={addingPassword}
@@ -99,8 +99,8 @@ export const SignInMethods = () => {
                 </li>
             </ul>
             {addingPassword && !linkedPassword && (
-                <form className="auth-form auth-column" onSubmit={submit}>
-                    <p className="auth-message">
+                <form className="grid max-w-xs gap-3" onSubmit={submit}>
+                    <p className="wrap-anywhere">
                         Sign in with <strong>{email}</strong> and this password.
                     </p>
                     <input
@@ -111,27 +111,21 @@ export const SignInMethods = () => {
                         readOnly
                         hidden
                     />
-                    <input
+                    <AuthField
                         type="password"
                         name="password"
-                        aria-label="new password"
-                        placeholder="new password"
+                        label="new password"
                         autoComplete="new-password"
-                        required
                         minLength={8}
-                        disabled={pending !== null}
                     />
-                    <input
+                    <AuthField
                         type="password"
                         name="confirmPassword"
-                        aria-label="confirm password"
-                        placeholder="confirm password"
+                        label="confirm password"
                         autoComplete="new-password"
-                        required
-                        disabled={pending !== null}
                     />
                     <button
-                        className="auth-submit"
+                        className="rounded-lg bg-accent p-3 text-page enabled:hover:bg-ink"
                         type="submit"
                         disabled={pending !== null}
                     >
@@ -140,15 +134,11 @@ export const SignInMethods = () => {
                 </form>
             )}
             {error && (
-                <p className="auth-error" role="alert">
+                <p className="text-error" role="alert">
                     {error}
                 </p>
             )}
-            {notice && (
-                <p className="auth-message" role="status">
-                    {notice}
-                </p>
-            )}
+            {notice && <p role="status">{notice}</p>}
         </section>
     )
 }
