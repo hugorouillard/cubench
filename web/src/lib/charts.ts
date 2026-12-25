@@ -9,6 +9,7 @@ import {
     type Tick,
     Tooltip,
 } from "chart.js"
+import { useSyncExternalStore } from "react"
 
 ChartJS.register(
     CategoryScale,
@@ -22,23 +23,31 @@ ChartJS.defaults.font.family = getComputedStyle(
     document.documentElement,
 ).fontFamily
 
-export function getChartColors() {
-    const style = getComputedStyle(document.documentElement)
-    const color = (variable: string, fallback: string) =>
-        style.getPropertyValue(variable).trim() || fallback
+const root = document.documentElement
 
+function subscribeToTheme(redraw: () => void) {
+    const observer = new MutationObserver(redraw)
+    observer.observe(root, { attributeFilter: ["data-theme"] })
+    return () => observer.disconnect()
+}
+
+export function useChartColors() {
+    useSyncExternalStore(subscribeToTheme, () => root.dataset.theme)
+    const style = getComputedStyle(root)
+    const color = (name: string) =>
+        style.getPropertyValue(`--color-${name}`).trim()
     return {
-        background: color("--bg-color", "#1e1e2e"),
-        main: color("--main-color", "#cba6f7"),
-        text: color("--text-color", "#cdd6f4"),
-        muted: color("--sub-readable-color", "#7f849c"),
-        surface: color("--sub-alt-color", "#181825"),
-        error: color("--error-readable-color", "#eba0ac"),
-        line: color("--line-color", "#313244"),
+        background: color("page"),
+        main: color("accent"),
+        text: color("ink"),
+        muted: color("muted"),
+        surface: color("surface"),
+        error: color("error"),
+        line: color("line"),
     }
 }
 
-type ChartColors = ReturnType<typeof getChartColors>
+type ChartColors = ReturnType<typeof useChartColors>
 
 export function getLineChartOptions(): ChartOptions<"line"> {
     return {

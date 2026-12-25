@@ -8,7 +8,7 @@ import {
     within,
 } from "@testing-library/react"
 import type { ChartData, ChartOptions } from "chart.js"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { Solve } from "../../../types"
 import { AccountProgression } from "../progression-chart"
 
@@ -40,10 +40,19 @@ function chartData() {
     return props
 }
 
+beforeEach(() => {
+    document.documentElement.style.cssText = `
+        --color-accent: #cba6f7;
+        --color-page: #1e1e2e;
+        --color-surface: #181825;
+        --color-ink: #cdd6f4;
+    `
+})
+
 afterEach(() => {
     cleanup()
     lineChart.mockClear()
-    document.documentElement.style.removeProperty("--main-color")
+    document.documentElement.removeAttribute("style")
 })
 
 describe("account progression", () => {
