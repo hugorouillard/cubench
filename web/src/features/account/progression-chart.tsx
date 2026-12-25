@@ -200,12 +200,14 @@ export const AccountProgression = ({ solves }: { solves: Solve[] }) => {
 
     return (
         <section
-            className="account-progression"
+            className="text-muted"
             aria-labelledby="account-progression-title"
         >
-            <h2 id="account-progression-title">progression</h2>
+            <h2 className="mb-4" id="account-progression-title">
+                progression
+            </h2>
             {plotted.length ? (
-                <div className="account-progression-chart">
+                <div className="relative h-80 sm:h-96">
                     <Line
                         data={data}
                         options={options}
@@ -214,27 +216,27 @@ export const AccountProgression = ({ solves }: { solves: Solve[] }) => {
                     />
                 </div>
             ) : (
-                <p className="account-progression-empty">
+                <p className="grid h-80 place-items-center text-center text-sm sm:h-96">
                     Your progression will appear after your first completed
                     solve.
                 </p>
             )}
-            <div className="account-progression-footer">
-                <span className="account-progression-caption">
+            <div className="mt-4 flex flex-col items-center gap-4 lg:flex-row">
+                <span className="flex-1 text-center text-sm">
                     PB improvement per hour spent solving:{" "}
                     {improvementPerHour === null
                         ? "—"
                         : `-${improvementPerHour.toFixed(2)}s`}
                 </span>
                 <div
-                    className="account-progression-controls"
+                    className="grid w-full max-w-lg grid-cols-2 gap-2 sm:grid-cols-4"
                     role="group"
                     aria-label="Progression series"
                 >
                     {SERIES.map(({ key, label }) => (
                         <button
                             key={key}
-                            className="account-progression-toggle"
+                            className="flex items-center justify-center gap-2 rounded-lg bg-surface py-2 text-xs text-ink aria-pressed:bg-accent aria-pressed:text-page hover:bg-ink hover:text-page"
                             type="button"
                             aria-pressed={visible[key]}
                             onClick={() =>

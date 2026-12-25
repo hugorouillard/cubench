@@ -95,21 +95,3 @@
         }
     }
 }
-
-/* Unlayered styles still used by routes outside this slice. */
-:root {
-    --bg-color: var(--color-page);
-    --main-color: var(--color-accent);
-    --sub-color: var(--color-muted);
-    --sub-readable-color: var(--color-muted);
-    --sub-alt-color: var(--color-surface);
-    --text-color: var(--color-ink);
-    --error-readable-color: var(--color-error);
-    --roundness: 0.5rem;
-}
-
-.page-width {
-    width: 100%;
-    max-width: 96rem;
-    margin-inline: auto;
-}

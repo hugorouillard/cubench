@@ -82,32 +82,29 @@ describe("daily activity chart", () => {
         vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
             200,
         )
-        const { container, rerender } = render(
+        const { rerender } = render(
             <DailyActivityChart {...props([attempt("a")])} />,
         )
-        const scroll = container.querySelector<HTMLElement>(
-            ".account-calendar-scroll",
-        )
-        expect.assert(scroll)
-        expect(scroll.scrollLeft).toBe(800)
-        scroll.scrollLeft = 50
+        const calendar = () => screen.getByRole("img")
+        expect(calendar().scrollLeft).toBe(800)
+        calendar().scrollLeft = 50
         rerender(
             <DailyActivityChart
                 {...props([attempt("a", undefined, "plus2")])}
             />,
         )
-        expect(scroll.scrollLeft).toBe(50)
+        expect(calendar().scrollLeft).toBe(50)
         rerender(<DailyActivityChart {...props([])} />)
-        expect(scroll.scrollLeft).toBe(50)
+        expect(calendar().scrollLeft).toBe(50)
         rerender(<DailyActivityChart {...props([], "2026-08-22")} />)
-        expect(scroll.scrollLeft).toBe(50)
+        expect(calendar().scrollLeft).toBe(50)
         fireEvent.change(
             screen.getByRole("combobox", { name: "Activity range" }),
             {
                 target: { value: "2025" },
             },
         )
-        expect(scroll.scrollLeft).toBe(800)
+        expect(calendar().scrollLeft).toBe(800)
     })
 
     it("retains the selected year when its last backdated solve is deleted", () => {
