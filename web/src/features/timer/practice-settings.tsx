@@ -6,234 +6,126 @@ import {
     faXmark,
 } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { useEffect, useRef } from "react"
-import "./practice-settings.css"
+import { useRef } from "react"
 
 type PracticeSettingsProps = {
-    open: boolean
     disabled: boolean
     hideTimer: boolean
     inspectionEnabled: boolean
-    onOpenChange: (open: boolean) => void
     onHideTimerChange: (hidden: boolean) => void
     onInspectionChange: (enabled: boolean) => void
 }
 
 export const PracticeSettings = ({
-    open,
     disabled,
     hideTimer,
     inspectionEnabled,
-    onOpenChange,
     onHideTimerChange,
     onInspectionChange,
 }: PracticeSettingsProps) => {
-    const dialogRef = useRef<HTMLDialogElement>(null)
-    const openerRef = useRef<HTMLButtonElement>(null)
-
-    useEffect(() => {
-        const dialog = dialogRef.current
-        if (!dialog) return
-        if (open && !dialog.open) dialog.showModal()
-        else if (!open && dialog.open) {
-            dialog.close()
-            // close() restores focus to the opener. Space should now time a solve.
-            openerRef.current?.blur()
-        }
-    }, [open])
+    const dialog = useRef<HTMLDialogElement>(null)
+    const opener = useRef<HTMLButtonElement>(null)
+    const close = () => {
+        dialog.current?.close()
+        // Space should time a solve, not reactivate the restored opener.
+        opener.current?.blur()
+    }
+    const controls = (
+        <div className="grid gap-4 text-center text-xs text-muted *:grid *:rounded-lg *:bg-surface @lg:flex @lg:justify-center @lg:*:flex">
+            <div role="group" aria-label="Solve modifiers">
+                <button
+                    className="p-3 enabled:hover:text-ink aria-pressed:text-accent"
+                    type="button"
+                    onClick={(event) => {
+                        onHideTimerChange(!hideTimer)
+                        if (!dialog.current?.open) event.currentTarget.blur()
+                    }}
+                    disabled={disabled}
+                    aria-pressed={hideTimer}
+                >
+                    <FontAwesomeIcon icon={faEyeSlash} /> hide timer
+                </button>
+                <button
+                    className="p-3 enabled:hover:text-ink aria-pressed:text-accent"
+                    type="button"
+                    onClick={(event) => {
+                        onInspectionChange(!inspectionEnabled)
+                        if (!dialog.current?.open) event.currentTarget.blur()
+                    }}
+                    disabled={disabled}
+                    aria-pressed={inspectionEnabled}
+                >
+                    inspection
+                </button>
+            </div>
+            <div role="group" aria-label="Practice mode">
+                <span className="p-3 text-accent">
+                    <FontAwesomeIcon icon={faStopwatch} /> timer
+                </span>
+                <button
+                    className="p-3"
+                    type="button"
+                    disabled
+                    title="Trainer mode is not available yet"
+                >
+                    <FontAwesomeIcon icon={faCube} /> trainer
+                </button>
+            </div>
+            <div role="group" aria-label="Timer settings">
+                <span className="p-3 text-accent">3x3</span>
+            </div>
+        </div>
+    )
 
     return (
         <>
-            <div className="practice-config-row focus-chrome">
-                <div
-                    className="practice-config practice-config--desktop"
-                    role="group"
-                    aria-label="Practice settings"
-                >
-                    <div
-                        className="config-panel config-panel--toggles"
-                        role="group"
-                        aria-label="Solve modifiers"
-                    >
-                        <button
-                            className={hideTimer ? "is-active" : ""}
-                            type="button"
-                            onClick={(event) => {
-                                onHideTimerChange(!hideTimer)
-                                event.currentTarget.blur()
-                            }}
-                            disabled={disabled}
-                            aria-pressed={hideTimer}
-                        >
-                            <FontAwesomeIcon
-                                className="app-icon"
-                                icon={faEyeSlash}
-                                fixedWidth
-                                aria-hidden="true"
-                            />
-                            hide timer
-                        </button>
-                        <button
-                            className={inspectionEnabled ? "is-active" : ""}
-                            type="button"
-                            onClick={(event) => {
-                                onInspectionChange(!inspectionEnabled)
-                                event.currentTarget.blur()
-                            }}
-                            disabled={disabled}
-                            aria-pressed={inspectionEnabled}
-                        >
-                            inspection
-                        </button>
-                    </div>
-                    <div
-                        className="config-panel config-panel--modes"
-                        role="group"
-                        aria-label="Practice mode"
-                    >
-                        <span className="config-value is-active">
-                            <FontAwesomeIcon
-                                className="app-icon"
-                                icon={faStopwatch}
-                                fixedWidth
-                                aria-hidden="true"
-                            />
-                            timer
-                        </span>
-                        <button
-                            type="button"
-                            disabled
-                            title="Trainer mode is not available yet"
-                        >
-                            <FontAwesomeIcon
-                                className="app-icon"
-                                icon={faCube}
-                                fixedWidth
-                                aria-hidden="true"
-                            />
-                            trainer
-                        </button>
-                    </div>
-                    <div
-                        className="config-panel config-panel--values"
-                        role="group"
-                        aria-label="Timer settings"
-                    >
-                        <span className="config-value is-active">3x3</span>
-                    </div>
-                </div>
-                <button
-                    className="practice-config-mobile"
-                    ref={openerRef}
-                    type="button"
-                    onClick={() => onOpenChange(true)}
-                    disabled={disabled}
-                >
-                    <FontAwesomeIcon
-                        className="app-icon"
-                        icon={faSliders}
-                        fixedWidth
-                        aria-hidden="true"
-                    />
-                    practice settings
-                </button>
+            <div
+                className="hidden lg:block"
+                role="group"
+                aria-label="Practice settings"
+            >
+                {controls}
             </div>
+            <button
+                className="justify-self-center rounded-lg bg-surface px-4 py-3 text-xs text-muted hover:text-ink lg:hidden"
+                type="button"
+                ref={opener}
+                onClick={() => dialog.current?.showModal()}
+                disabled={disabled}
+            >
+                <FontAwesomeIcon icon={faSliders} /> practice settings
+            </button>
             <dialog
-                className="app-dialog"
-                ref={dialogRef}
+                className="w-9/10 max-w-sm rounded-xl bg-page text-ink ring-4 ring-surface backdrop:bg-black/60"
+                ref={dialog}
                 aria-labelledby="practice-dialog-title"
-                onCancel={(event) => {
-                    event.preventDefault()
-                    onOpenChange(false)
-                }}
+                onCancel={close}
                 onMouseDown={(event) => {
-                    if (event.target === event.currentTarget)
-                        onOpenChange(false)
+                    if (event.target === event.currentTarget) close()
                 }}
             >
-                <div className="dialog-panel">
-                    <div className="dialog-heading">
-                        <div>
-                            <span>timer</span>
-                            <h2 id="practice-dialog-title">
-                                Practice settings
-                            </h2>
-                        </div>
+                <div className="@container grid gap-5 p-5 text-left">
+                    <header className="flex items-center justify-between">
+                        <h2 className="text-lg" id="practice-dialog-title">
+                            Practice settings
+                        </h2>
                         <button
+                            className="size-9 text-muted hover:text-ink"
                             type="button"
-                            onClick={() => onOpenChange(false)}
+                            onClick={close}
                             aria-label="Close"
                         >
-                            <FontAwesomeIcon
-                                className="app-icon"
-                                icon={faXmark}
-                                fixedWidth
-                                aria-hidden="true"
-                            />
+                            <FontAwesomeIcon icon={faXmark} />
                         </button>
-                    </div>
-                    <div className="mobile-config-stack">
-                        <div
-                            className="mobile-config-group"
-                            role="group"
-                            aria-label="Solve modifiers"
-                        >
-                            <button
-                                className={hideTimer ? "is-active" : ""}
-                                type="button"
-                                onClick={() => onHideTimerChange(!hideTimer)}
-                                aria-pressed={hideTimer}
-                            >
-                                hide timer
-                            </button>
-                            <button
-                                className={inspectionEnabled ? "is-active" : ""}
-                                type="button"
-                                onClick={() =>
-                                    onInspectionChange(!inspectionEnabled)
-                                }
-                                aria-pressed={inspectionEnabled}
-                            >
-                                inspection
-                            </button>
-                        </div>
-                        <span className="mobile-config-separator" />
-                        <div
-                            className="mobile-config-group"
-                            role="group"
-                            aria-label="Practice mode"
-                        >
-                            <span className="mobile-config-value is-active">
-                                timer
-                            </span>
-                            <button
-                                type="button"
-                                disabled
-                                title="Trainer mode is not available yet"
-                            >
-                                trainer
-                            </button>
-                        </div>
-                        <span className="mobile-config-separator" />
-                        <div
-                            className="mobile-config-group mobile-config-group--values"
-                            role="group"
-                            aria-label="Timer settings"
-                        >
-                            <span className="mobile-config-value is-active">
-                                3x3
-                            </span>
-                        </div>
-                    </div>
-                    <div className="dialog-actions">
-                        <button
-                            className="button-primary"
-                            type="button"
-                            onClick={() => onOpenChange(false)}
-                        >
-                            close
-                        </button>
-                    </div>
+                    </header>
+                    {controls}
+                    <button
+                        className="rounded-lg bg-accent px-4 py-3 text-sm text-page hover:bg-ink"
+                        type="button"
+                        onClick={close}
+                    >
+                        close
+                    </button>
                 </div>
             </dialog>
         </>

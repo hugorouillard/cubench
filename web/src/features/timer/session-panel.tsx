@@ -58,7 +58,7 @@ export const SessionPanel = ({
 
     return (
         <aside
-            className="session-panel focus-chrome flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface text-xs text-muted"
+            className="flex h-128 min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface text-xs text-muted group-has-data-focused:hidden lg:h-[clamp(28rem,100svh-10rem,48rem)]"
             aria-labelledby="session-panel-title"
         >
             <header className="flex items-center gap-2 py-3 pr-3 pl-4">

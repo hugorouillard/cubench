@@ -104,10 +104,7 @@
     --sub-readable-color: var(--color-muted);
     --sub-alt-color: var(--color-surface);
     --text-color: var(--color-ink);
-    --error-color: var(--color-error);
     --error-readable-color: var(--color-error);
-    --ready-color: var(--color-ready);
-    --line-color: var(--color-line);
     --roundness: 0.5rem;
 }
 
@@ -116,12 +113,3 @@
     max-width: 96rem;
     margin-inline: auto;
 }
-
-/* biome-ignore-start lint/complexity/noImportantStyles: Override animations in unlayered styles. */
-@media (prefers-reduced-motion: reduce) {
-    * {
-        animation: none !important;
-        transition: none !important;
-    }
-}
-/* biome-ignore-end lint/complexity/noImportantStyles: End reduced-motion overrides. */
