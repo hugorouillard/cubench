@@ -1,197 +1,133 @@
+@import "tailwindcss";
+
 @font-face {
     font-family: "JetBrains Mono";
-    font-style: normal;
-    font-weight: 400;
     font-display: block;
     src: url("/JetBrainsMono-Regular.woff2") format("woff2");
 }
 
-:root {
-    --bg-color: #1e1e2e;
-    --main-color: #cba6f7;
-    --caret-color: #f2cdcd;
-    --sub-color: #7f849c;
-    --sub-readable-color: #7f849c;
-    --sub-alt-color: #181825;
-    --text-color: #cdd6f4;
-    --error-color: #f38ba8;
-    --error-readable-color: #eba0ac;
-    --ready-color: #a6e3a1;
-    --warning-color: #f9e2af;
-    --line-color: #313244;
-    --timer-icon-color: #f38ba8;
-    --versus-icon-color: #fab387;
-    --login-icon-color: #b4befe;
-    --account-icon-color: #89dceb;
-    --about-icon-color: #f9e2af;
-    --settings-icon-color: #a6e3a1;
-    --content-max: 1536px;
-    --roundness: 0.5rem;
-    font-family: "JetBrains Mono", monospace;
-    font-weight: 400;
-    line-height: 1.25;
-    color: var(--text-color);
-    background: var(--bg-color);
-    color-scheme: dark;
-    font-synthesis: none;
+@theme {
+    --default-font-family: "JetBrains Mono", monospace;
+    --font-brand: "Lexend Deca", sans-serif;
+    --color-page: #1e1e2e;
+    --color-surface: #181825;
+    --color-line: #313244;
+    --color-ink: #cdd6f4;
+    --color-muted: #9399b2;
+    --color-accent: #cba6f7;
+    --color-error: #f38ba8;
+    --color-ready: #a6e3a1;
+    --color-versus: #fab387;
+    --color-about: #f9e2af;
+    --color-login: #b4befe;
+    --color-account: #89dceb;
 }
 
 :root[data-theme="original"] {
-    --bg-color: #161713;
-    --main-color: #d9b46d;
-    --caret-color: #d9b46d;
-    --sub-color: #575a51;
-    --sub-readable-color: #9b9d95;
-    --sub-alt-color: #1d1f1a;
-    --text-color: #e7e6df;
-    --error-color: #d46f64;
-    --error-readable-color: #e18479;
-    --ready-color: #87b26c;
-    --warning-color: #d9b46d;
-    --line-color: #292b25;
-    --versus-icon-color: var(--main-color);
-    --account-icon-color: var(--main-color);
-    --login-icon-color: var(--main-color);
-    --about-icon-color: var(--main-color);
-    --settings-icon-color: var(--main-color);
+    --color-page: #161713;
+    --color-surface: #1d1f1a;
+    --color-line: #292b25;
+    --color-ink: #e7e6df;
+    --color-muted: #9b9d95;
+    --color-accent: #d9b46d;
+    --color-error: #e18479;
+    --color-ready: #87b26c;
 }
 
 :root[data-theme="serika-dark"] {
-    --bg-color: #323437;
-    --main-color: #e2b714;
-    --caret-color: #e2b714;
-    --sub-color: #646669;
-    --sub-readable-color: #a1a2a4;
-    --sub-alt-color: #2c2e31;
-    --text-color: #d1d0c5;
-    --error-color: #ca4754;
-    --error-readable-color: #ff7a85;
-    --ready-color: #78c490;
-    --warning-color: #e2b714;
-    --line-color: #3c3e41;
-    --versus-icon-color: var(--main-color);
-    --account-icon-color: var(--main-color);
-    --login-icon-color: var(--main-color);
-    --about-icon-color: var(--main-color);
-    --settings-icon-color: var(--main-color);
+    --color-page: #323437;
+    --color-surface: #2c2e31;
+    --color-line: #3c3e41;
+    --color-ink: #d1d0c5;
+    --color-muted: #a1a2a4;
+    --color-accent: #e2b714;
+    --color-error: #ff8591;
+    --color-ready: #78c490;
 }
 
-* {
-    box-sizing: border-box;
+:root:is([data-theme="original"], [data-theme="serika-dark"]) {
+    --color-versus: var(--color-accent);
+    --color-about: var(--color-accent);
+    --color-login: var(--color-accent);
+    --color-account: var(--color-accent);
 }
 
-html {
-    min-width: 320px;
-    min-height: 100%;
-    background: var(--bg-color);
+@layer base {
+    html {
+        color-scheme: dark;
+        font-synthesis: none;
+        color: var(--color-ink);
+        background: var(--color-page);
+        scrollbar-color: var(--color-muted) transparent;
+    }
+
+    dialog {
+        margin: auto;
+    }
+
+    button:enabled:not([aria-disabled]),
+    select:enabled,
+    summary {
+        cursor: pointer;
+    }
+
+    :disabled {
+        opacity: 0.5;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        color: var(--color-page);
+        background: var(--color-accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        a,
+        button,
+        select {
+            transition:
+                color 150ms,
+                background-color 150ms;
+        }
+    }
 }
 
-body {
-    min-width: 320px;
-    min-height: 100vh;
-    margin: 0;
-    background: var(--bg-color);
-}
-
-.app-icon {
-    display: inline-block;
-    flex: 0 0 auto;
-    line-height: 1;
-}
-
-button,
-input,
-select,
-textarea {
-    font: inherit;
-}
-
-button,
-select {
-    -webkit-tap-highlight-color: transparent;
-}
-
-button:disabled,
-select:disabled {
-    cursor: not-allowed;
-    opacity: 0.35;
-}
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-summary:focus-visible,
-textarea:focus-visible,
-a:focus-visible {
-    outline: 2px solid var(--text-color);
-    outline-offset: 3px;
-}
-
-::selection {
-    color: var(--bg-color);
-    background: var(--main-color);
-}
-
-#root {
-    min-height: 100vh;
-}
-
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
+/* Unlayered styles still used by routes outside this slice. */
+:root {
+    --bg-color: var(--color-page);
+    --main-color: var(--color-accent);
+    --sub-color: var(--color-muted);
+    --sub-readable-color: var(--color-muted);
+    --sub-alt-color: var(--color-surface);
+    --text-color: var(--color-ink);
+    --error-color: var(--color-error);
+    --error-readable-color: var(--color-error);
+    --ready-color: var(--color-ready);
+    --line-color: var(--color-line);
+    --roundness: 0.5rem;
+    --timer-icon-color: var(--color-error);
+    --versus-icon-color: var(--color-versus);
+    --login-icon-color: var(--color-login);
+    --account-icon-color: var(--color-account);
+    --about-icon-color: var(--color-about);
+    --settings-icon-color: var(--color-ready);
 }
 
 .page-width {
-    width: min(100%, var(--content-max));
+    width: 100%;
+    max-width: 96rem;
     margin-inline: auto;
 }
 
-@media (max-width: 1616px) {
-    :root {
-        --content-max: 1280px;
-    }
-}
-
-@media (max-width: 1360px) {
-    :root {
-        --content-max: 1024px;
-    }
-}
-
-@media (max-width: 1104px) {
-    :root {
-        --content-max: 768px;
-    }
-}
-
-@media (max-width: 848px) {
-    :root {
-        --content-max: 640px;
-    }
-}
-
-@media (max-width: 720px) {
-    :root {
-        --content-max: 100%;
-    }
-}
-
-/* biome-ignore-start lint/complexity/noImportantStyles: Reduced-motion preferences must override all component animations. */
+/* biome-ignore-start lint/complexity/noImportantStyles: Override animations in unlayered styles. */
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+    * {
+        animation: none !important;
+        transition: none !important;
     }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: End reduced-motion overrides. */
